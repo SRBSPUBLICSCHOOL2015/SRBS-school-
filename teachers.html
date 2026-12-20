@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRBS Teacher Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f3f3;font-family:Arial,sans-serif;color:#222}
+header{background:#111;color:#fff;text-align:center;padding:22px 10px;border-bottom:5px solid #d4ad55}
+header h1{font-size:22px;margin:0 0 7px}
+header p{color:#e9ce8d;margin:5px}
+.container{max-width:1100px;margin:20px auto;padding:0 12px}
+.panel{background:#fff;padding:18px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0001}
+h2{color:#9a762e;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-weight:bold;font-size:14px;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:7px;font-size:15px}
+textarea{min-height:70px}
+button{padding:10px 14px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;margin:4px}
+.black{background:#171717;color:#fff}
+.gold{background:#d4ad55;color:#171717}
+.red{background:#bd2929;color:white}
+.gray{background:#e5e5e5;color:#222}
+.tablewrap{overflow-x:auto}
+table{width:100%;min-width:750px;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:9px;text-align:left;font-size:13px}
+th{background:#171717;color:#e8c875}
+.photo-small{width:45px;height:50px;object-fit:cover}
+.note{background:#fff4d8;border-left:4px solid #d4ad55;padding:12px;font-size:14px;line-height:1.5}
+footer{text-align:center;padding:20px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<p>TEACHER MANAGEMENT SYSTEM</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+<h2>Academic Session</h2>
+<p>Current Session: <b id="currentSession"></b></p>
+<div class="grid">
+<div>
+<label>Admin Session Setting</label>
+<select id="sessionChoice">
+<option value="auto">Automatic</option>
+<option value="2026-27">2026–27</option>
+<option value="2027-28">2027–28</option>
+<option value="2028-29">2028–29</option>
+<option value="2029-30">2029–30</option>
+<option value="2030-31">2030–31</option>
+<option value="2031-32">2031–32</option>
+<option value="2032-33">2032–33</option>
+<option value="2033-34">2033–34</option>
+<option value="2034-35">2034–35</option>
+<option value="2035-36">2035–36</option>
+</select>
+</div>
+<div>
+<label>Update Session</label>
+<button class="gold" onclick="saveSession()">Save Session</button>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2 id="formTitle">Add New Teacher</h2>
+<form id="teacherForm">
+<input type="hidden" id="editId">
+
+<div class="grid">
+<div><label>Teacher Name *</label><input id="name" required></div>
+<div><label>Teacher Photo</label><input id="photo" type="file" accept="image/*"></div>
+<div><label>Employee ID *</label><input id="employeeId" required></div>
+<div><label>Designation *</label>
+<select id="designation" required>
+<option value="">Select</option>
+<option>Principal</option><option>Vice Principal</option>
+<option>PGT</option><option>TGT</option><option>PRT</option>
+<option>NTT</option><option>Assistant Teacher</option>
+<option>Sports Teacher</option><option>Librarian</option>
+<option>Computer Teacher</option><option>Office Staff</option>
+<option>Other</option>
+</select></div>
+<div><label>Subject / Department</label><input id="subject"></div>
+<div><label>Qualification</label><input id="qualification"></div>
+<div><label>Experience</label><input id="experience" placeholder="Example: 5 Years"></div>
+<div><label>Joining Date</label><input id="joiningDate" type="date"></div>
+<div><label>Mobile Number</label><input id="mobile" type="tel"></div>
+<div><label>Email</label><input id="email" type="email"></div>
+<div><label>Emergency Contact</label><input id="emergencyContact" type="tel"></div>
+<div><label>Status</label>
+<select id="status"><option>Active</option><option>On Leave</option><option>Inactive</option><option>Resigned</option></select>
+</div>
+</div>
+
+<div style="margin-top:12px">
+<label>Address</label>
+<textarea id="address"></textarea>
+</div>
+
+<button class="black" type="submit">Save Teacher</button>
+<button class="gray" type="button" onclick="resetForm()">Clear Form</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>Teacher Records</h2>
+<input id="search" placeholder="Search by name, ID, subject..." oninput="showTeachers()">
+<div class="tablewrap" style="margin-top:14px">
+<table>
+<thead>
+<tr><th>Photo</th><th>Name</th><th>Employee ID</th><th>Designation</th><th>Subject</th><th>Mobile</th><th>Actions</th></tr>
+</thead>
+<tbody id="teacherList"></tbody>
+</table>
+</div>
+<p id="total"></p>
+</div>
+
+<div class="note">
+<b>Security Notice:</b> यह Demo System है। इसमें जानकारी केवल इसी Browser में रहती है। GitHub Pages पर यह सुरक्षित HR database नहीं है। वास्तविक Teachers की निजी जानकारी इसमें न डालें। असली सिस्टम के लिए सुरक्षित Backend, Database और Login आवश्यक हैं।
+</div>
+</div>
+
+<footer>SRBS SENIOR SECONDARY SCHOOL | ARISE AND SHINE</footer>
+
+<script>
+const KEY="srbs_teacher_demo_v2";
+const SESSION="srbs_teacher_session_v2";
+let teachers=[];
+let currentPhoto="";
+
+try{
+teachers=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(!Array.isArray(teachers))teachers=[];
+}catch(e){teachers=[]}
+
+function autoSession(){
+let y=new Date().getFullYear();
+if(new Date().getMonth()<3)y--;
+return y+"-"+String(y+1).slice(-2);
+}
+function sessionValue(){
+return localStorage.getItem(SESSION)||"auto";
+}
+function displaySession(){
+let v=sessionValue();
+let s=v==="auto"?autoSession():v;
+document.getElementById("currentSession").textContent=s.replace("-","–");
+document.getElementById("sessionChoice").value=v;
+}
+function saveSession(){
+localStorage.setItem(SESSION,document.getElementById("sessionChoice").value);
+displaySession();
+alert("Session Updated");
+}
+function val(id){return document.getElementById(id).value.trim()}
+function setVal(id,v){document.getElementById(id).value=v||""}
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function saveData(){
+try{
+localStorage.setItem(KEY,JSON.stringify(teachers));
+return true;
+}catch(e){
+alert("Browser storage full. Use a smaller photo.");
+return false;
+}
+}
+const fields=["name","employeeId","designation","subject","qualification","experience","joiningDate","mobile","email","emergencyContact","status","address"];
+
+document.getElementById("photo").addEventListener("change",function(){
+let f=this.files[0];
+if(!f)return;
+if(!f.type.startsWith("image/")){alert("Select an image.");this.value="";return}
+if(f.size>500000){alert("Photo must be smaller than 500 KB.");this.value="";return}
+let r=new FileReader();
+r.onload=e=>currentPhoto=e.target.result;
+r.readAsDataURL(f);
+});
+
+document.getElementById("teacherForm").addEventListener("submit",function(e){
+e.preventDefault();
+let editId=val("editId"),d={};
+fields.forEach(f=>d[f]=val(f));
+if(!d.name||!d.employeeId||!d.designation){alert("Fill required fields.");return}
+let duplicate=teachers.find(t=>t.employeeId.toLowerCase()===d.employeeId.toLowerCase()&&t.id!==editId);
+if(duplicate){alert("Employee ID already exists.");return}
+d.photo=currentPhoto;
+if(!d.photo&&editId){
+let old=teachers.find(t=>t.id===editId);
+if(old)d.photo=old.photo||"";
+}
+if(editId){
+let i=teachers.findIndex(t=>t.id===editId);
+if(i>=0)teachers[i]={...teachers[i],...d};
+}else{
+d.id=String(Date.now())+Math.random().toString(16).slice(2);
+teachers.push(d);
+}
+if(!saveData())return;
+alert(editId?"Teacher Updated":"Teacher Saved");
+resetForm();
+showTeachers();
+});
+
+function resetForm(){
+document.getElementById("teacherForm").reset();
+setVal("editId","");
+currentPhoto="";
+document.getElementById("formTitle").textContent="Add New Teacher";
+}
+function showTeachers(){
+let q=val("search").toLowerCase();
+let list=teachers.filter(t=>[t.name,t.employeeId,t.designation,t.subject,t.mobile].some(v=>String(v||"").toLowerCase().includes(q)));
+let body=document.getElementById("teacherList");
+body.innerHTML="";
+list.forEach(t=>{
+let tr=document.createElement("tr");
+let img=t.photo?'<img class="photo-small" src="'+t.photo+'">':"No Photo";
+tr.innerHTML=`
+<td>${img}</td><td>${safe(t.name)}</td><td>${safe(t.employeeId)}</td>
+<td>${safe(t.designation)}</td><td>${safe(t.subject)}</td>
+<td>${safe(t.mobile)}</td>
+<td>
+<button class="gold" onclick="editTeacher('${t.id}')">Edit</button>
+<button class="black" onclick="printCard('${t.id}')">ID Card</button>
+<button class="red" onclick="deleteTeacher('${t.id}')">Delete</button>
+</td>`;
+body.appendChild(tr);
+});
+document.getElementById("total").textContent="Total Teachers: "+list.length;
+}
+function editTeacher(id){
+let t=teachers.find(x=>x.id===id);if(!t)return;
+fields.forEach(f=>setVal(f,t[f]));
+setVal("editId",t.id);
+currentPhoto=t.photo||"";
+document.getElementById("formTitle").textContent="Edit Teacher";
+document.getElementById("teacherForm").scrollIntoView({behavior:"smooth"});
+}
+function deleteTeacher(id){
+if(!confirm("Delete this teacher?"))return;
+teachers=teachers.filter(t=>t.id!==id);
+if(!saveData())return;
+showTeachers();
+}
+
+function printCard(id){
+let t=teachers.find(x=>x.id===id);if(!t)return;
+let session=sessionValue()==="auto"?autoSession():sessionValue();
+let photo=t.photo?'<img class="photo" src="'+t.photo+'">':'<div class="photo placeholder">SRBS</div>';
+
+let w=window.open("","_blank");
+if(!w){alert("Allow pop-ups to print ID Card.");return}
+
+let html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>SRBS Teacher ID Card</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;font-family:Arial;background:#fff;color:white}
+.cards{display:flex;gap:15px;flex-wrap:wrap;justify-content:center}
+.card{width:340px;height:540px;border:2px solid #c9a24c;border-radius:15px;overflow:hidden;position:relative;background:radial-gradient(circle at top right,#41351d,#181818 48%,#080808)}
+.line{height:7px;background:linear-gradient(90deg,#88651e,#ffe6a2,#a77d2b)}
+.head{text-align:center;padding:20px 12px 12px;border-bottom:1px solid #8e702e}
+.logo{height:55px;width:55px;border:2px solid #d6b45f;border-radius:50%;margin:0 auto 9px;display:flex;align-items:center;justify-content:center;color:#f1d68e;font-weight:bold}
+.head h2{color:#f2d58e;font-size:16px;margin:0;line-height:1.4}
+.head p{font-size:10px;color:#e4ca86;margin:5px}
+.person{text-align:center;padding:17px 8px 7px}
+.photo{height:145px;width:125px;object-fit:cover;border:4px solid #d4ad55;border-radius:11px}
+.placeholder{display:inline-flex;align-items:center;justify-content:center;color:#edcf80;font-size:22px;font-weight:bold}
+.person h1{color:#f0d38b;font-size:20px;margin:10px 0 4px;text-transform:uppercase}
+.role{font-size:13px;color:white;margin:0}
+.details{font-size:12px;line-height:2;padding:10px 20px;color:#eee}
+.details b{color:#e7c979}
+.foot{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:12px 5px;background:#080808;border-top:2px solid #c5a14f;color:#e9ce86;font-size:12px;letter-spacing:1px}
+.backtitle{text-align:center;color:#f1d58e;font-size:19px;padding:30px 10px 16px;border-bottom:1px solid #80632c}
+.backinfo{padding:25px 22px;font-size:13px;line-height:2;color:#eee}
+.backinfo b{color:#e5c577}
+.address{border:1px solid #8b6d32;padding:12px;border-radius:8px;margin-top:15px;font-size:12px;line-height:1.6}
+.signature{margin:35px 20px 0;border-top:1px solid #d5b45f;padding-top:8px;width:145px;text-align:center;font-size:11px;color:#e8cb83}
+.return{text-align:center;margin-top:24px;font-size:11px;color:#e5c577}
+@page{size:auto;margin:8mm}
+@media print{
+body{padding:0}
+.cards{gap:10mm}
+.card{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+}
+</style></head><body>
+<div class="cards">
+<div class="card">
+<div class="line"></div>
+<div class="head">
+<div class="logo">SRBS</div>
+<h2>SRBS SENIOR SECONDARY SCHOOL</h2>
+<p>ARISE AND SHINE</p>
+</div>
+<div class="person">
+${photo}
+<h1>${safe(t.name)}</h1>
+<p class="role">${safe(t.designation)}</p>
+</div>
+<div class="details">
+<b>Employee ID:</b> ${safe(t.employeeId)}<br>
+<b>Subject:</b> ${safe(t.subject)}<br>
+<b>Qualification:</b> ${safe(t.qualification)}<br>
+<b>Joining Date:</b> ${safe(t.joiningDate)}
+</div>
+<div class="foot">OFFICIAL STAFF IDENTITY CARD</div>
+</div>
+
+<div class="card">
+<div class="line"></div>
+<div class="backtitle">STAFF INFORMATION</div>
+<div class="backinfo">
+<b>Employee ID:</b> ${safe(t.employeeId)}<br>
+<b>Academic Session:</b> ${safe(session.replace("-","–"))}<br>
+<b>Mobile:</b> ${safe(t.mobile)}<br>
+<b>Email:</b> ${safe(t.email)}<br>
+<b>Emergency Contact:</b> ${safe(t.emergencyContact)}
+<div class="address">
+<b>SRBS SENIOR SECONDARY SCHOOL</b><br>
+2 km North from Somnath Mandir,<br>
+Mudadiih, Deoria (U.P.)<br>
+Contact: 9532700621
+</div>
+<div class="signature">Principal Signature</div>
+<div class="return">If found, please return to the school.</div>
+</div>
+<div class="foot">ARISE AND SHINE</div>
+</div>
+</div>
+<script>
+window.onload=function(){setTimeout(function(){window.print()},600)};
+<\/script>
+</body></html>`;
+
+w.document.open();
+w.document.write(html);
+w.document.close();
+}
+
+displaySession();
+showTeachers();
+</script>
+</body>
+</html>
