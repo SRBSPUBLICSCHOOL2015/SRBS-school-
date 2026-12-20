@@ -5,25 +5,68 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Management | SRBS School</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#172554}
-header{background:#102d69;color:white;padding:22px 15px;text-align:center}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f2f5fb;color:#172554
+}
+header{
+ background:#102d69;color:white;
+ padding:22px 15px;text-align:center
+}
 header h1{margin:0;font-size:24px}
 header p{color:#f5cf65;margin-bottom:0}
-.container{max-width:900px;margin:20px auto;padding:15px}
-.card{background:white;padding:18px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0001}
+.container{max-width:950px;margin:20px auto;padding:15px}
+.card{
+ background:white;padding:18px;border-radius:12px;
+ margin-bottom:18px;box-shadow:0 2px 10px #0001
+}
 h2{color:#102d69;margin-top:0}
-input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd4e3;border-radius:7px;font-size:15px}
-label{font-weight:bold;font-size:14px}
-button{background:#102d69;color:white;border:0;padding:12px 18px;border-radius:7px;font-size:15px;cursor:pointer}
+label{font-weight:bold;font-size:14px;display:block}
+input,select,textarea{
+ width:100%;padding:12px;margin:7px 0 13px;
+ border:1px solid #ccd4e3;border-radius:7px;
+ font-size:15px;background:white
+}
+textarea{min-height:75px;resize:vertical}
+button{
+ background:#102d69;color:white;border:0;
+ padding:11px 16px;border-radius:7px;
+ font-size:14px;cursor:pointer;margin:3px
+}
 button:hover{background:#214b96}
-.notice{background:#fff5d9;padding:12px;border-radius:8px;color:#664b00;font-size:14px}
-.student{border:1px solid #dce3ef;padding:12px;border-radius:8px;margin:10px 0}
-.student strong{color:#102d69}
+.delete{background:#b42318}
+.cancel{background:#64748b}
+.notice{
+ background:#fff5d9;padding:13px;
+ border-radius:8px;color:#664b00;
+ font-size:14px;line-height:1.6
+}
+.student{
+ border:1px solid #dce3ef;padding:14px;
+ border-radius:9px;margin:12px 0;
+ overflow-wrap:anywhere
+}
+.student strong{color:#102d69;font-size:17px}
 .small{font-size:13px;color:#64748b}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px
+}
+.photo{
+ width:85px;height:85px;object-fit:cover;
+ border-radius:50%;border:2px solid #d9ad50;
+ margin-bottom:8px
+}
+@media(max-width:600px){
+ .grid{grid-template-columns:1fr}
+ header h1{font-size:20px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -35,20 +78,38 @@ button:hover{background:#214b96}
 <div class="container">
 
 <div class="notice">
-<strong>DEMO ONLY:</strong> यह परीक्षण पेज है। जानकारी केवल इस पेज के खुले रहने तक दिखाई देगी। असली विद्यार्थियों का निजी डेटा न डालें।
+<strong>DEMO ONLY:</strong>
+यह परीक्षण पेज है। जानकारी केवल इस पेज के खुले रहने तक रहेगी।
+असली विद्यार्थियों के नाम, फोटो, मोबाइल नंबर, PEN, APAAR या
+अन्य निजी जानकारी इसमें न डालें। यह सुरक्षित ERP या डेटाबेस नहीं है।
 </div>
 
 <div class="card">
-<h2>➕ Add New Student</h2>
+<h2 id="formTitle">➕ Add New Student</h2>
 
 <form id="studentForm">
-<label>Student Name</label>
+
+<label>Student Full Name *</label>
 <input id="name" required placeholder="Student full name">
 
-<label>Admission Number</label>
-<input id="admission" required placeholder="Demo admission number">
+<label>Student Photo (Demo)</label>
+<input id="photo" type="file" accept="image/*">
+<img id="photoPreview" class="photo" alt="Photo preview" hidden>
 
-<label>Class</label>
+<div class="grid">
+<div>
+<label>Admission Number *</label>
+<input id="admission" required placeholder="Admission number">
+</div>
+<div>
+<label>Admission Date</label>
+<input id="admissionDate" type="date">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>Class *</label>
 <select id="className" required>
 <option value="">Select Class</option>
 <option>Nursery</option>
@@ -67,34 +128,96 @@ button:hover{background:#214b96}
 <option>Class 11</option>
 <option>Class 12</option>
 </select>
+</div>
 
+<div>
 <label>Section</label>
 <select id="section">
 <option>A</option>
 <option>B</option>
 <option>C</option>
 </select>
+</div>
 
+<div>
 <label>Roll Number</label>
 <input id="roll" placeholder="Roll number">
+</div>
+
+<div>
+<label>Date of Birth</label>
+<input id="dob" type="date">
+</div>
+
+<div>
+<label>Gender</label>
+<select id="gender">
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Student Status</label>
+<select id="status">
+<option>Active</option>
+<option>Inactive</option>
+</select>
+</div>
+</div>
+
+<h3>Parent Details</h3>
 
 <label>Father's Name</label>
 <input id="father" placeholder="Father's name">
 
-<label>Parent Contact Number</label>
-<input id="phone" type="tel" placeholder="Demo phone number">
+<label>Mother's Name</label>
+<input id="mother" placeholder="Mother's name">
 
-<label>Date of Birth</label>
-<input id="dob" type="date">
+<label>Parent Mobile Number</label>
+<input id="phone" type="tel" maxlength="15" placeholder="Parent contact number">
 
-<button type="submit">Add Student</button>
+<label>Alternate Mobile Number</label>
+<input id="alternatePhone" type="tel" maxlength="15" placeholder="Alternate contact number">
+
+<h3>Address Details</h3>
+
+<label>Full Address</label>
+<textarea id="address" placeholder="Village, Post, District, State, PIN"></textarea>
+
+<h3>Previous School Details</h3>
+
+<label>Previous School Name</label>
+<input id="previousSchool" placeholder="Previous school name">
+
+<label>Previous Class</label>
+<input id="previousClass" placeholder="Previous class">
+
+<h3>Education Identification (Optional)</h3>
+
+<label>PEN Number</label>
+<input id="pen" placeholder="PEN number">
+
+<label>APAAR ID</label>
+<input id="apaar" placeholder="APAAR ID">
+
+<p class="small">इन पहचान नंबरों को केवल आवश्यकता और उचित अनुमति होने पर ही दर्ज करें।</p>
+
+<button type="submit" id="saveButton">Add Student</button>
+<button type="button" class="cancel" id="cancelButton" hidden onclick="cancelEdit()">Cancel Edit</button>
+
 </form>
 </div>
 
 <div class="card">
 <h2>🔎 Search Students</h2>
-<input id="search" placeholder="Search by name or admission number">
-<p class="small">इस डेमो में जोड़े गए विद्यार्थी नीचे दिखाई देंगे।</p>
+
+<input id="search" placeholder="Search name, admission number, class or roll number">
+
+<p class="small" id="studentCount">Total Students: 0</p>
+
 <div id="studentList">अभी कोई विद्यार्थी नहीं जोड़ा गया है।</div>
 </div>
 
@@ -107,56 +230,27 @@ const form = document.getElementById("studentForm");
 const list = document.getElementById("studentList");
 const search = document.getElementById("search");
 
-function showStudents(){
+let editingIndex = -1;
+let currentPhoto = "";
 
-function showStudents(){
-  const term = search.value.toLowerCase();
+const fields = [
+"name","admission","admissionDate","className","section",
+"roll","dob","gender","status","father","mother","phone",
+"alternatePhone","address","previousSchool","previousClass",
+"pen","apaar"
+];
 
-  const filtered = students.map((s, index) => ({
-    ...s,
-    index
-  })).filter(s =>
-    s.name.toLowerCase().includes(term) ||
-    s.admission.toLowerCase().includes(term)
-  );
-
-  if(filtered.length === 0){
-    list.innerHTML = "कोई विद्यार्थी नहीं मिला।";
-    return;
-  }
-
-  list.innerHTML = filtered.map(s => `
-    <div class="student">
-      <strong>${escapeHTML(s.name)}</strong><br>
-      Admission No: ${escapeHTML(s.admission)}<br>
-      Class: ${escapeHTML(s.className)} - ${escapeHTML(s.section)}<br>
-      Roll No: ${escapeHTML(s.roll || "-")}<br>
-      Father's Name: ${escapeHTML(s.father || "-")}<br>
-      Contact: ${escapeHTML(s.phone || "-")}<br>
-      Date of Birth: ${escapeHTML(s.dob || "-")}
-      <br><br>
-      <button onclick="editStudent(${s.index})">Edit</button>
-      <button onclick="deleteStudent(${s.index})">Delete</button>
-    </div>
-  `).join("");
-}
-
-
-  list.innerHTML = filtered.map(s => `
-    <div class="student">
-      <strong>${escapeHTML(s.name)}</strong><br>
-      Admission No: ${escapeHTML(s.admission)}<br>
-      Class: ${escapeHTML(s.className)} - ${escapeHTML(s.section)}<br>
-      Roll No: ${escapeHTML(s.roll || "-")}<br>
-      Father's Name: ${escapeHTML(s.father || "-")}<br>
-      Contact: ${escapeHTML(s.phone || "-")}<br>
-      Date of Birth: ${escapeHTML(s.dob || "-")}
-    </div>
-  `).join("");
+function getFormData(){
+  const data = {};
+  fields.forEach(id => {
+    data[id] = document.getElementById(id).value.trim();
+  });
+  data.photo = currentPhoto;
+  return data;
 }
 
 function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
@@ -165,26 +259,174 @@ function escapeHTML(value){
   })[char]);
 }
 
-form.addEventListener("submit", function(e){
-  e.preventDefault();
+function showStudents(){
+  const term = search.value.toLowerCase();
 
-  students.push({
-    name: document.getElementById("name").value.trim(),
-    admission: document.getElementById("admission").value.trim(),
-    className: document.getElementById("className").value,
-    section: document.getElementById("section").value,
-    roll: document.getElementById("roll").value.trim(),
-    father: document.getElementById("father").value.trim(),
-    phone: document.getElementById("phone").value.trim(),
-    dob: document.getElementById("dob").value
+  const filtered = students.map((s,index)=>({
+    ...s,index
+  })).filter(s => {
+    const text = [
+      s.name,s.admission,s.className,s.section,
+      s.roll,s.father,s.mother
+    ].join(" ").toLowerCase();
+
+    return text.includes(term);
   });
 
-  form.reset();
-  showStudents();
-  alert("Demo student added successfully!");
+  document.getElementById("studentCount").textContent =
+    "Total Students: " + students.length +
+    " | Showing: " + filtered.length;
+
+  if(filtered.length === 0){
+    list.innerHTML = "कोई विद्यार्थी नहीं मिला।";
+    return;
+  }
+
+  list.innerHTML = filtered.map(s => `
+    <div class="student">
+
+      ${s.photo ? `<img class="photo" src="${s.photo}" alt="Student photo">` : ""}
+
+      <strong>${escapeHTML(s.name)}</strong><br><br>
+
+      <b>Admission Number:</b> ${escapeHTML(s.admission)}<br>
+      <b>Admission Date:</b> ${escapeHTML(s.admissionDate || "-")}<br>
+      <b>Class:</b> ${escapeHTML(s.className)} - ${escapeHTML(s.section)}<br>
+      <b>Roll Number:</b> ${escapeHTML(s.roll || "-")}<br>
+      <b>Date of Birth:</b> ${escapeHTML(s.dob || "-")}<br>
+      <b>Gender:</b> ${escapeHTML(s.gender || "-")}<br>
+      <b>Status:</b> ${escapeHTML(s.status)}<br><br>
+
+      <b>Father:</b> ${escapeHTML(s.father || "-")}<br>
+      <b>Mother:</b> ${escapeHTML(s.mother || "-")}<br>
+      <b>Parent Mobile:</b> ${escapeHTML(s.phone || "-")}<br>
+      <b>Alternate Mobile:</b> ${escapeHTML(s.alternatePhone || "-")}<br><br>
+
+      <b>Address:</b> ${escapeHTML(s.address || "-")}<br><br>
+
+      <b>Previous School:</b> ${escapeHTML(s.previousSchool || "-")}<br>
+      <b>Previous Class:</b> ${escapeHTML(s.previousClass || "-")}<br>
+      <b>PEN:</b> ${escapeHTML(s.pen || "-")}<br>
+      <b>APAAR:</b> ${escapeHTML(s.apaar || "-")}<br><br>
+
+      <button onclick="editStudent(${s.index})">Edit</button>
+      <button class="delete" onclick="deleteStudent(${s.index})">Delete</button>
+
+    </div>
+  `).join("");
+}
+
+document.getElementById("photo").addEventListener("change",function(){
+  const file = this.files[0];
+
+  if(!file){
+    currentPhoto = "";
+    document.getElementById("photoPreview").hidden = true;
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    alert("कृपया image file चुनें।");
+    this.value = "";
+    return;
+  }
+
+  if(file.size > 2 * 1024 * 1024){
+    alert("Demo के लिए 2 MB से छोटी फोटो चुनें।");
+    this.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+    currentPhoto = e.target.result;
+    const preview = document.getElementById("photoPreview");
+    preview.src = currentPhoto;
+    preview.hidden = false;
+  };
+
+  reader.readAsDataURL(file);
 });
 
-search.addEventListener("input", showStudents);
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const data = getFormData();
+
+  const duplicate = students.some((s,index)=>
+    s.admission.toLowerCase() === data.admission.toLowerCase()
+    && index !== editingIndex
+  );
+
+  if(duplicate){
+    alert("यह Admission Number पहले से मौजूद है।");
+    return;
+  }
+
+  if(editingIndex >= 0){
+    students[editingIndex] = data;
+    alert("Student record updated successfully!");
+  }else{
+    students.push(data);
+    alert("Demo student added successfully!");
+  }
+
+  cancelEdit();
+  showStudents();
+});
+
+function editStudent(index){
+  const s = students[index];
+
+  fields.forEach(id=>{
+    document.getElementById(id).value = s[id] || "";
+  });
+
+  currentPhoto = s.photo || "";
+
+  const preview = document.getElementById("photoPreview");
+  preview.src = currentPhoto;
+  preview.hidden = !currentPhoto;
+
+  editingIndex = index;
+
+  document.getElementById("formTitle").textContent = "✏️ Edit Student";
+  document.getElementById("saveButton").textContent = "Update Student";
+  document.getElementById("cancelButton").hidden = false;
+
+  form.scrollIntoView({behavior:"smooth"});
+}
+
+function cancelEdit(){
+  editingIndex = -1;
+  currentPhoto = "";
+  form.reset();
+
+  document.getElementById("photoPreview").hidden = true;
+  document.getElementById("photoPreview").src = "";
+  document.getElementById("formTitle").textContent = "➕ Add New Student";
+  document.getElementById("saveButton").textContent = "Add Student";
+  document.getElementById("cancelButton").hidden = true;
+}
+
+function deleteStudent(index){
+  if(confirm("क्या आप इस विद्यार्थी का डेमो रिकॉर्ड हटाना चाहते हैं?")){
+    students.splice(index,1);
+
+    if(editingIndex === index){
+      cancelEdit();
+    }else if(editingIndex > index){
+      editingIndex--;
+    }
+
+    showStudents();
+  }
+}
+
+search.addEventListener("input",showStudents);
+
+showStudents();
 </script>
 
 </body>
