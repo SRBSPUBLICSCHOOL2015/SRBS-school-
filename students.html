@@ -108,9 +108,14 @@ const list = document.getElementById("studentList");
 const search = document.getElementById("search");
 
 function showStudents(){
+
+function showStudents(){
   const term = search.value.toLowerCase();
 
-  const filtered = students.filter(s =>
+  const filtered = students.map((s, index) => ({
+    ...s,
+    index
+  })).filter(s =>
     s.name.toLowerCase().includes(term) ||
     s.admission.toLowerCase().includes(term)
   );
@@ -119,6 +124,23 @@ function showStudents(){
     list.innerHTML = "कोई विद्यार्थी नहीं मिला।";
     return;
   }
+
+  list.innerHTML = filtered.map(s => `
+    <div class="student">
+      <strong>${escapeHTML(s.name)}</strong><br>
+      Admission No: ${escapeHTML(s.admission)}<br>
+      Class: ${escapeHTML(s.className)} - ${escapeHTML(s.section)}<br>
+      Roll No: ${escapeHTML(s.roll || "-")}<br>
+      Father's Name: ${escapeHTML(s.father || "-")}<br>
+      Contact: ${escapeHTML(s.phone || "-")}<br>
+      Date of Birth: ${escapeHTML(s.dob || "-")}
+      <br><br>
+      <button onclick="editStudent(${s.index})">Edit</button>
+      <button onclick="deleteStudent(${s.index})">Delete</button>
+    </div>
+  `).join("");
+}
+
 
   list.innerHTML = filtered.map(s => `
     <div class="student">
