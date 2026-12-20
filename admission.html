@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Admission | SRBS School</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f2f5fa;color:#20324b
+}
+header{
+ background:#102b59;color:white;
+ text-align:center;padding:25px 12px;
+ border-bottom:4px solid #d9ad50
+}
+header h1{font-size:25px}
+header p{color:#f0c66d;letter-spacing:3px}
+.container{
+ max-width:750px;margin:30px auto;padding:20px
+}
+form{
+ background:white;padding:25px;
+ border-radius:12px;
+ box-shadow:0 4px 20px #00000012
+}
+h2{color:#102b59}
+label{
+ display:block;margin-top:17px;
+ font-weight:bold;font-size:14px
+}
+input,select,textarea{
+ width:100%;padding:13px;margin-top:7px;
+ border:1px solid #ccd4e0;border-radius:6px;
+ font-size:15px
+}
+button{
+ width:100%;padding:15px;margin-top:25px;
+ background:#102b59;color:white;
+ border:0;border-radius:6px;
+ font-size:17px;font-weight:bold
+}
+.note{font-size:13px;color:#65748b;line-height:1.6}
+footer{
+ text-align:center;background:#091c3b;
+ color:white;padding:20px;margin-top:30px
+}
+</style>
+</head>
+<body>
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<h3>ONLINE ADMISSION ENQUIRY</h3>
+</header>
+
+<div class="container">
+<form id="admissionForm">
+<h2>Student Details</h2>
+<p class="note">Please fill in the correct information.</p>
+
+<label>Student Full Name *</label>
+<input name="student" required placeholder="Enter student name">
+
+<label>Date of Birth *</label>
+<input type="date" name="dob" required>
+
+<label>Gender *</label>
+<select name="gender" required>
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+
+<label>Admission Class *</label>
+<select name="class" required>
+<option value="">Select Class</option>
+<option>Nursery</option>
+<option>LKG</option>
+<option>UKG</option>
+<option>Class 1</option>
+<option>Class 2</option>
+<option>Class 3</option>
+<option>Class 4</option>
+<option>Class 5</option>
+<option>Class 6</option>
+<option>Class 7</option>
+<option>Class 8</option>
+<option>Class 9</option>
+<option>Class 10</option>
+<option>Class 11</option>
+<option>Class 12</option>
+</select>
+
+<label>Father's Name *</label>
+<input name="father" required>
+
+<label>Mother's Name</label>
+<input name="mother">
+
+<label>Parent Mobile Number *</label>
+<input type="tel" name="phone" pattern="[0-9]{10}"
+ maxlength="10" required placeholder="10 digit mobile number">
+
+<label>Full Address *</label>
+<textarea name="address" rows="3" required></textarea>
+
+<label>Previous School</label>
+<input name="previous" placeholder="Previous school name">
+
+<label>Previous Class</label>
+<input name="previousClass" placeholder="Last studied class">
+
+<p class="note">
+* Required fields. This is currently a demonstration form.
+Your information is not submitted to the school server.
+Please do not enter sensitive identity information here.
+</p>
+
+<button type="submit">Submit Enquiry</button>
+<p id="message" role="status"></p>
+</form>
+</div>
+
+<footer>
+SRBS SENIOR SECONDARY SCHOOL<br>
+ARISE AND SHINE<br>
+Mudadiih, Deoria, Uttar Pradesh<br>
+9532700621
+</footer>
+
+<script>
+document.getElementById("admissionForm")
+.addEventListener("submit",function(e){
+ e.preventDefault();
+ document.getElementById("message").textContent =
+ "Demo only: Your enquiry has not been sent. Please contact the school at 9532700621.";
+});
+</script>
+</body>
+</html>
