@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRBS Teacher Attendance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5fa;color:#17213b}
+header{background:#102b63;color:white;text-align:center;padding:22px;border-bottom:5px solid #d5ad42}
+header h2{color:#f2d98e}
+.container{max-width:950px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;margin-bottom:18px;border-radius:10px;box-shadow:0 3px 12px #0001}
+input,select,button{width:100%;padding:11px;margin:7px 0;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{background:#102b63;color:white;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#d5ad42;color:#102b63}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:10px;border:1px solid #ddd;text-align:center}
+th{background:#102b63;color:white}
+.tablebox{overflow-x:auto}
+.report{font-size:17px;line-height:1.8}
+.small{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<h2>SRBS SENIOR SECONDARY SCHOOL</h2>
+<p>ARISE AND SHINE</p>
+<h3>TEACHER ATTENDANCE MANAGEMENT</h3>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Mark Teacher Attendance</h3>
+
+<label>Date</label>
+<input type="date" id="date">
+
+<label>Teacher Name</label>
+<input type="text" id="teacherName" placeholder="Enter teacher name">
+
+<label>Employee ID</label>
+<input type="text" id="employeeId" placeholder="Enter Employee ID">
+
+<label>Attendance Status</label>
+<select id="status">
+<option value="Present">Present</option>
+<option value="Absent">Absent</option>
+<option value="Half Day">Half Day</option>
+<option value="Leave">Leave</option>
+</select>
+
+<button onclick="saveAttendance()">Save Attendance</button>
+</div>
+
+<div class="card">
+<h3>Search Attendance</h3>
+<input type="text" id="search" placeholder="Search teacher name or ID" oninput="showAttendance()">
+<label>Filter by Month</label>
+<input type="month" id="month" onchange="showAttendance()">
+</div>
+
+<div class="card">
+<h3>Attendance Records</h3>
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Teacher</th>
+<th>Employee ID</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="records"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Monthly Attendance Report</h3>
+<div id="report" class="report">Month select करें।</div>
+<button onclick="window.print()">Print Report</button>
+</div>
+
+<p class="small">Demo version: Attendance इसी मोबाइल के browser में save होती है। यह सुरक्षित या shared school database नहीं है।</p>
+
+</div>
+
+<script>
+let attendance=JSON.parse(localStorage.getItem("srbsTeacherAttendance")||"[]");
+
+document.getElementById("date").value=
+new Date().toLocaleDateString("en-CA");
+
+function saveAttendance(){
+let date=document.getElementById("date").value;
+let name=document.getElementById("teacherName").value.trim();
+let id=document.getElementById("employeeId").value.trim();
+let status=document.getElementById("status").value;
+
+if(!date||!name||!id){
+alert("Date, Teacher Name और Employee ID भरें।");
+return;
+}
+
+let index=attendance.findIndex(a=>a.date===date&&a.id.toLowerCase()===id.toLowerCase());
+
+let record={date,name,id,status};
+
+if(index>=0){
+attendance[index]=record;
+}else{
+attendance.push(record);
+}
+
+localStorage.setItem("srbsTeacherAttendance",JSON.stringify(attendance));
+
+document.getElementById("teacherName").value="";
+document.getElementById("employeeId").value="";
+
+showAttendance();
+alert("Attendance saved successfully!");
+}
+
+function showAttendance(){
+let search=document.getElementById("search").value.toLowerCase();
+let month=document.getElementById("month").value;
+
+let filtered=attendance.filter(a=>
+(a.name.toLowerCase().includes(search)||a.id.toLowerCase().includes(search))&&
+(!month||a.date.startsWith(month))
+);
+
+document.getElementById("records").innerHTML="";
+
+filtered.sort((a,b)=>b.date.localeCompare(a.date)).forEach(a=>{
+let tr=document.createElement("tr");
+
+[a.date,a.name,a.id,a.status].forEach(value=>{
+let td=document.createElement("td");
+td.textContent=value;
+tr.appendChild(td);
+});
+
+let td=document.createElement("td");
+let btn=document.createElement("button");
+btn.textContent="Delete";
+btn.onclick=()=>deleteAttendance(a.date,a.id);
+td.appendChild(btn);
+tr.appendChild(td);
+
+document.getElementById("records").appendChild(tr);
+});
+
+showReport();
+}
+
+function deleteAttendance(date,id){
+if(!confirm("Delete this attendance record?"))return;
+
+attendance=attendance.filter(a=>!(a.date===date&&a.id===id));
+localStorage.setItem("srbsTeacherAttendance",JSON.stringify(attendance));
+showAttendance();
+}
+
+function showReport(){
+let month=document.getElementById("month").value;
+let data=attendance.filter(a=>!month||a.date.startsWith(month));
+
+let counts={Present:0,Absent:0,"Half Day":0,Leave:0};
+
+data.forEach(a=>counts[a.status]++);
+
+document.getElementById("report").innerHTML=
+"Total Records: "+data.length+
+"<br>Present: "+counts.Present+
+"<br>Absent: "+counts.Absent+
+"<br>Half Day: "+counts["Half Day"]+
+"<br>Leave: "+counts.Leave;
+}
+
+showAttendance();
+</script>
+
+</body>
+</html>
