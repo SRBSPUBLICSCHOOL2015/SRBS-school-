@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management | SRBS School</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#172554}
+header{background:#102d69;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{color:#f5cf65;margin-bottom:0}
+.container{max-width:900px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0001}
+h2{color:#102d69;margin-top:0}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd4e3;border-radius:7px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+button{background:#102d69;color:white;border:0;padding:12px 18px;border-radius:7px;font-size:15px;cursor:pointer}
+button:hover{background:#214b96}
+.notice{background:#fff5d9;padding:12px;border-radius:8px;color:#664b00;font-size:14px}
+.student{border:1px solid #dce3ef;padding:12px;border-radius:8px;margin:10px 0}
+.student strong{color:#102d69}
+.small{font-size:13px;color:#64748b}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<h2 style="color:#f5cf65">Student Management</h2>
+</header>
+
+<div class="container">
+
+<div class="notice">
+<strong>DEMO ONLY:</strong> यह परीक्षण पेज है। जानकारी केवल इस पेज के खुले रहने तक दिखाई देगी। असली विद्यार्थियों का निजी डेटा न डालें।
+</div>
+
+<div class="card">
+<h2>➕ Add New Student</h2>
+
+<form id="studentForm">
+<label>Student Name</label>
+<input id="name" required placeholder="Student full name">
+
+<label>Admission Number</label>
+<input id="admission" required placeholder="Demo admission number">
+
+<label>Class</label>
+<select id="className" required>
+<option value="">Select Class</option>
+<option>Nursery</option>
+<option>LKG</option>
+<option>UKG</option>
+<option>Class 1</option>
+<option>Class 2</option>
+<option>Class 3</option>
+<option>Class 4</option>
+<option>Class 5</option>
+<option>Class 6</option>
+<option>Class 7</option>
+<option>Class 8</option>
+<option>Class 9</option>
+<option>Class 10</option>
+<option>Class 11</option>
+<option>Class 12</option>
+</select>
+
+<label>Section</label>
+<select id="section">
+<option>A</option>
+<option>B</option>
+<option>C</option>
+</select>
+
+<label>Roll Number</label>
+<input id="roll" placeholder="Roll number">
+
+<label>Father's Name</label>
+<input id="father" placeholder="Father's name">
+
+<label>Parent Contact Number</label>
+<input id="phone" type="tel" placeholder="Demo phone number">
+
+<label>Date of Birth</label>
+<input id="dob" type="date">
+
+<button type="submit">Add Student</button>
+</form>
+</div>
+
+<div class="card">
+<h2>🔎 Search Students</h2>
+<input id="search" placeholder="Search by name or admission number">
+<p class="small">इस डेमो में जोड़े गए विद्यार्थी नीचे दिखाई देंगे।</p>
+<div id="studentList">अभी कोई विद्यार्थी नहीं जोड़ा गया है।</div>
+</div>
+
+</div>
+
+<script>
+const students = [];
+
+const form = document.getElementById("studentForm");
+const list = document.getElementById("studentList");
+const search = document.getElementById("search");
+
+function showStudents(){
+  const term = search.value.toLowerCase();
+
+  const filtered = students.filter(s =>
+    s.name.toLowerCase().includes(term) ||
+    s.admission.toLowerCase().includes(term)
+  );
+
+  if(filtered.length === 0){
+    list.innerHTML = "कोई विद्यार्थी नहीं मिला।";
+    return;
+  }
+
+  list.innerHTML = filtered.map(s => `
+    <div class="student">
+      <strong>${escapeHTML(s.name)}</strong><br>
+      Admission No: ${escapeHTML(s.admission)}<br>
+      Class: ${escapeHTML(s.className)} - ${escapeHTML(s.section)}<br>
+      Roll No: ${escapeHTML(s.roll || "-")}<br>
+      Father's Name: ${escapeHTML(s.father || "-")}<br>
+      Contact: ${escapeHTML(s.phone || "-")}<br>
+      Date of Birth: ${escapeHTML(s.dob || "-")}
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+
+  students.push({
+    name: document.getElementById("name").value.trim(),
+    admission: document.getElementById("admission").value.trim(),
+    className: document.getElementById("className").value,
+    section: document.getElementById("section").value,
+    roll: document.getElementById("roll").value.trim(),
+    father: document.getElementById("father").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    dob: document.getElementById("dob").value
+  });
+
+  form.reset();
+  showStudents();
+  alert("Demo student added successfully!");
+});
+
+search.addEventListener("input", showStudents);
+</script>
+
+</body>
+</html>
