@@ -4,65 +4,111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Management | SRBS School</title>
+<title>SRBS Student Management</title>
 
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#f2f5fb;color:#172554
+:root {
+  --blue:#102b62;
+  --gold:#d5a52c;
+  --light:#f3f6fc;
 }
-header{
- background:#102d69;color:white;
- padding:22px 15px;text-align:center
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:#17233b;
 }
-header h1{margin:0;font-size:24px}
-header p{color:#f5cf65;margin-bottom:0}
-.container{max-width:950px;margin:20px auto;padding:15px}
-.card{
- background:white;padding:18px;border-radius:12px;
- margin-bottom:18px;box-shadow:0 2px 10px #0001
+header {
+  background:var(--blue);
+  color:white;
+  padding:22px 15px;
+  text-align:center;
+  border-bottom:5px solid var(--gold);
 }
-h2{color:#102d69;margin-top:0}
-label{font-weight:bold;font-size:14px;display:block}
-input,select,textarea{
- width:100%;padding:12px;margin:7px 0 13px;
- border:1px solid #ccd4e3;border-radius:7px;
- font-size:15px;background:white
+header h1 { margin:0 0 7px; }
+header p { margin:0; color:#f5d982; }
+.container {
+  max-width:1100px;
+  margin:22px auto;
+  padding:0 12px;
 }
-textarea{min-height:75px;resize:vertical}
-button{
- background:#102d69;color:white;border:0;
- padding:11px 16px;border-radius:7px;
- font-size:14px;cursor:pointer;margin:3px
+.panel {
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  margin-bottom:18px;
+  box-shadow:0 2px 10px #00000012;
 }
-button:hover{background:#214b96}
-.delete{background:#b42318}
-.cancel{background:#64748b}
-.notice{
- background:#fff5d9;padding:13px;
- border-radius:8px;color:#664b00;
- font-size:14px;line-height:1.6
+h2 {
+  color:var(--blue);
+  margin-top:0;
 }
-.student{
- border:1px solid #dce3ef;padding:14px;
- border-radius:9px;margin:12px 0;
- overflow-wrap:anywhere
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;
 }
-.student strong{color:#102d69;font-size:17px}
-.small{font-size:13px;color:#64748b}
-.grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px
+label {
+  display:block;
+  font-weight:bold;
+  font-size:14px;
+  margin-bottom:5px;
 }
-.photo{
- width:85px;height:85px;object-fit:cover;
- border-radius:50%;border:2px solid #d9ad50;
- margin-bottom:8px
+input,select,textarea {
+  width:100%;
+  padding:11px;
+  border:1px solid #cbd3e1;
+  border-radius:7px;
+  font-size:15px;
+  background:white;
 }
-@media(max-width:600px){
- .grid{grid-template-columns:1fr}
- header h1{font-size:20px}
+textarea { min-height:75px; }
+button {
+  border:0;
+  border-radius:7px;
+  padding:11px 16px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:5px 3px 5px 0;
+}
+.primary { background:var(--blue); color:white; }
+.gold { background:var(--gold); color:#171717; }
+.danger { background:#c62828; color:white; }
+.gray { background:#e7ebf2; color:#17233b; }
+.actions { margin-top:15px; }
+.table-wrap { overflow-x:auto; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:750px;
+}
+th,td {
+  border:1px solid #dce2ed;
+  padding:10px;
+  text-align:left;
+  font-size:14px;
+}
+th { background:var(--blue); color:white; }
+.student-photo {
+  width:48px;
+  height:55px;
+  object-fit:cover;
+  border:1px solid #ddd;
+}
+.note {
+  background:#fff6dc;
+  padding:12px;
+  border-left:4px solid var(--gold);
+  border-radius:6px;
+  font-size:14px;
+  line-height:1.5;
+}
+.hidden { display:none; }
+footer {
+  text-align:center;
+  padding:20px;
+  color:#667;
 }
 </style>
 </head>
@@ -70,380 +116,595 @@ button:hover{background:#214b96}
 <body>
 
 <header>
-<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
-<p>ARISE AND SHINE</p>
-<h2 style="color:#f5cf65">Student Management</h2>
+  <h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+  <p>ARISE AND SHINE</p>
+  <p>Student Management System</p>
 </header>
 
 <div class="container">
 
-<div class="notice">
-<strong>DEMO ONLY:</strong>
-यह परीक्षण पेज है। जानकारी केवल इस पेज के खुले रहने तक रहेगी।
-असली विद्यार्थियों के नाम, फोटो, मोबाइल नंबर, PEN, APAAR या
-अन्य निजी जानकारी इसमें न डालें। यह सुरक्षित ERP या डेटाबेस नहीं है।
+  <div class="panel">
+    <h2>Academic Session Settings</h2>
+    <p>Current Academic Session:
+      <strong id="currentSession"></strong>
+    </p>
+
+    <label>
+      Admin: Manually Change Academic Session
+    </label>
+    <div class="grid">
+      <div>
+        <select id="sessionChoice">
+          <option value="auto">Automatic Session</option>
+          <option value="2026-27">2026–27</option>
+          <option value="2027-28">2027–28</option>
+          <option value="2028-29">2028–29</option>
+          <option value="2029-30">2029–30</option>
+          <option value="2030-31">2030–31</option>
+          <option value="2031-32">2031–32</option>
+          <option value="2032-33">2032–33</option>
+          <option value="2033-34">2033–34</option>
+          <option value="2034-35">2034–35</option>
+          <option value="2035-36">2035–36</option>
+        </select>
+      </div>
+      <div>
+        <button class="gold" onclick="saveSession()">
+          Save Session
+        </button>
+      </div>
+    </div>
+    <p class="note">
+      Automatic session 1 April से बदलता है।
+      Manual session चुनने पर automatic session की जगह
+      Admin का चुना हुआ session दिखेगा।
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2 id="formHeading">Add New Student</h2>
+
+    <form id="studentForm">
+      <input type="hidden" id="editId">
+
+      <div class="grid">
+
+        <div>
+          <label>Student Name *</label>
+          <input id="name" required>
+        </div>
+
+        <div>
+          <label>Student Photo</label>
+          <input id="photo" type="file" accept="image/*">
+        </div>
+
+        <div>
+          <label>Admission Number *</label>
+          <input id="admissionNo" required>
+        </div>
+
+        <div>
+          <label>Admission Date</label>
+          <input id="admissionDate" type="date">
+        </div>
+
+        <div>
+          <label>Class *</label>
+          <select id="className" required>
+            <option value="">Select Class</option>
+            <option>Nursery</option>
+            <option>LKG</option>
+            <option>UKG</option>
+            <option>1</option><option>2</option>
+            <option>3</option><option>4</option>
+            <option>5</option><option>6</option>
+            <option>7</option><option>8</option>
+            <option>9</option><option>10</option>
+            <option>11</option><option>12</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Section</label>
+          <input id="section">
+        </div>
+
+        <div>
+          <label>Roll Number</label>
+          <input id="rollNo">
+        </div>
+
+        <div>
+          <label>Date of Birth</label>
+          <input id="dob" type="date">
+        </div>
+
+        <div>
+          <label>Gender</label>
+          <select id="gender">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Student Status</label>
+          <select id="status">
+            <option>Active</option>
+            <option>Inactive</option>
+            <option>Transferred</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Father's Name</label>
+          <input id="father">
+        </div>
+
+        <div>
+          <label>Mother's Name</label>
+          <input id="mother">
+        </div>
+
+        <div>
+          <label>Parent Mobile Number</label>
+          <input id="mobile" type="tel">
+        </div>
+
+        <div>
+          <label>Alternate Mobile</label>
+          <input id="altMobile" type="tel">
+        </div>
+
+        <div>
+          <label>Previous School</label>
+          <input id="previousSchool">
+        </div>
+
+        <div>
+          <label>Previous Class</label>
+          <input id="previousClass">
+        </div>
+
+        <div>
+          <label>PEN Number</label>
+          <input id="pen">
+        </div>
+
+        <div>
+          <label>APAAR ID</label>
+          <input id="apaar">
+        </div>
+
+        <div>
+          <label>Aadhaar Status</label>
+          <select id="aadhaarStatus">
+            <option value="">Select</option>
+            <option>Available</option>
+            <option>Not Available</option>
+            <option>Not Applicable</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div style="margin-top:12px">
+        <label>Address</label>
+        <textarea id="address"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="primary" type="submit">
+          Save Student
+        </button>
+        <button class="gray" type="button" onclick="resetForm()">
+          Clear Form
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Student Records</h2>
+    <input id="search" placeholder="Search by name, admission number or class..."
+      oninput="showStudents()">
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Admission No.</th>
+            <th>Class</th>
+            <th>Roll No.</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentList"></tbody>
+      </table>
+    </div>
+    <p id="totalStudents"></p>
+  </div>
+
+  <div class="note">
+    <strong>Important:</strong> यह अभी एक demo system है।
+    GitHub Pages पर वास्तविक सुरक्षित student database,
+    private Admin login या दूसरे devices के बीच data sharing
+    उपलब्ध नहीं है। इस demo में जानकारी केवल इसी browser
+    में रखी जाती है। वास्तविक विद्यार्थियों की निजी जानकारी
+    इसमें न डालें। Aadhaar number और Aadhaar document
+    इस demo में collect नहीं किए जाते।
+  </div>
+
 </div>
 
-<div class="card">
-<h2 id="formTitle">➕ Add New Student</h2>
-
-<form id="studentForm">
-
-<label>Student Full Name *</label>
-<input id="name" required placeholder="Student full name">
-
-<label>Student Photo (Demo)</label>
-<input id="photo" type="file" accept="image/*">
-<img id="photoPreview" class="photo" alt="Photo preview" hidden>
-
-<div class="grid">
-<div>
-<label>Admission Number *</label>
-<input id="admission" required placeholder="Admission number">
-</div>
-<div>
-<label>Admission Date</label>
-<input id="admissionDate" type="date">
-</div>
-</div>
-
-<div class="grid">
-<div>
-<label>Class *</label>
-<select id="className" required>
-<option value="">Select Class</option>
-<option>Nursery</option>
-<option>LKG</option>
-<option>UKG</option>
-<option>Class 1</option>
-<option>Class 2</option>
-<option>Class 3</option>
-<option>Class 4</option>
-<option>Class 5</option>
-<option>Class 6</option>
-<option>Class 7</option>
-<option>Class 8</option>
-<option>Class 9</option>
-<option>Class 10</option>
-<option>Class 11</option>
-<option>Class 12</option>
-</select>
-</div>
-
-<div>
-<label>Section</label>
-<select id="section">
-<option>A</option>
-<option>B</option>
-<option>C</option>
-</select>
-</div>
-
-<div>
-<label>Roll Number</label>
-<input id="roll" placeholder="Roll number">
-</div>
-
-<div>
-<label>Date of Birth</label>
-<input id="dob" type="date">
-</div>
-
-<div>
-<label>Gender</label>
-<select id="gender">
-<option value="">Select Gender</option>
-<option>Male</option>
-<option>Female</option>
-<option>Other</option>
-</select>
-</div>
-
-<div>
-<label>Student Status</label>
-<select id="status">
-<option>Active</option>
-<option>Inactive</option>
-</select>
-</div>
-</div>
-
-<h3>Parent Details</h3>
-
-<label>Father's Name</label>
-<input id="father" placeholder="Father's name">
-
-<label>Mother's Name</label>
-<input id="mother" placeholder="Mother's name">
-
-<label>Parent Mobile Number</label>
-<input id="phone" type="tel" maxlength="15" placeholder="Parent contact number">
-
-<label>Alternate Mobile Number</label>
-<input id="alternatePhone" type="tel" maxlength="15" placeholder="Alternate contact number">
-
-<h3>Address Details</h3>
-
-<label>Full Address</label>
-<textarea id="address" placeholder="Village, Post, District, State, PIN"></textarea>
-
-<h3>Previous School Details</h3>
-
-<label>Previous School Name</label>
-<input id="previousSchool" placeholder="Previous school name">
-
-<label>Previous Class</label>
-<input id="previousClass" placeholder="Previous class">
-
-<h3>Education Identification (Optional)</h3>
-
-<label>PEN Number</label>
-<input id="pen" placeholder="PEN number">
-
-<label>APAAR ID</label>
-<input id="apaar" placeholder="APAAR ID">
- <h3>Additional Identity Details (Optional)</h3>
-
-<label>Aadhaar Card Status</label>
-<select id="aadhaarStatus">
-  <option value="">Select Status</option>
-  <option>Not Provided</option>
-  <option>Provided</option>
-  <option>Not Applicable</option>
-</select>
-
-<label>Aadhaar Number (Only if legally necessary)</label>
-<input
-  id="aadhaar"
-  type="password"
-  inputmode="numeric"
-  maxlength="12"
-  placeholder="Enter only if necessary"
->
-
-<p class="small">इन पहचान नंबरों को केवल आवश्यकता और उचित अनुमति होने पर ही दर्ज करें।</p>
-
-<button type="submit" id="saveButton">Add Student</button>
-<button type="button" class="cancel" id="cancelButton" hidden onclick="cancelEdit()">Cancel Edit</button>
-
-</form>
-</div>
-
-<div class="card">
-<h2>🔎 Search Students</h2>
-
-<input id="search" placeholder="Search name, admission number, class or roll number">
-
-<p class="small" id="studentCount">Total Students: 0</p>
-
-<div id="studentList">अभी कोई विद्यार्थी नहीं जोड़ा गया है।</div>
-</div>
-
-</div>
+<footer>
+  SRBS SENIOR SECONDARY SCHOOL | ARISE AND SHINE
+</footer>
 
 <script>
-const students = [];
+const STORAGE_KEY = "srbs_students_demo_v2";
+const SESSION_KEY = "srbs_academic_session_demo";
 
-const form = document.getElementById("studentForm");
-const list = document.getElementById("studentList");
-const search = document.getElementById("search");
-
-let editingIndex = -1;
+let students = [];
 let currentPhoto = "";
 
-const fields = [
-"name","admission","admissionDate","className","section",
-"roll","dob","gender","status","father","mother","phone",
-"alternatePhone","address","previousSchool","previousClass",
-"pen","apaar"
-];
-
-function getFormData(){
-  const data = {};
-  fields.forEach(id => {
-    data[id] = document.getElementById(id).value.trim();
-  });
-  data.photo = currentPhoto;
-  return data;
+try {
+  students = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (!Array.isArray(students)) students = [];
+} catch (e) {
+  students = [];
 }
 
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
+function automaticSession() {
+  const now = new Date();
+  let year = now.getFullYear();
 
-function showStudents(){
-  const term = search.value.toLowerCase();
-
-  const filtered = students.map((s,index)=>({
-    ...s,index
-  })).filter(s => {
-    const text = [
-      s.name,s.admission,s.className,s.section,
-      s.roll,s.father,s.mother
-    ].join(" ").toLowerCase();
-
-    return text.includes(term);
-  });
-
-  document.getElementById("studentCount").textContent =
-    "Total Students: " + students.length +
-    " | Showing: " + filtered.length;
-
-  if(filtered.length === 0){
-    list.innerHTML = "कोई विद्यार्थी नहीं मिला।";
-    return;
+  if (now.getMonth() < 3) {
+    year--;
   }
 
-  list.innerHTML = filtered.map(s => `
-    <div class="student">
-
-      ${s.photo ? `<img class="photo" src="${s.photo}" alt="Student photo">` : ""}
-
-      <strong>${escapeHTML(s.name)}</strong><br><br>
-
-      <b>Admission Number:</b> ${escapeHTML(s.admission)}<br>
-      <b>Admission Date:</b> ${escapeHTML(s.admissionDate || "-")}<br>
-      <b>Class:</b> ${escapeHTML(s.className)} - ${escapeHTML(s.section)}<br>
-      <b>Roll Number:</b> ${escapeHTML(s.roll || "-")}<br>
-      <b>Date of Birth:</b> ${escapeHTML(s.dob || "-")}<br>
-      <b>Gender:</b> ${escapeHTML(s.gender || "-")}<br>
-      <b>Status:</b> ${escapeHTML(s.status)}<br><br>
-
-      <b>Father:</b> ${escapeHTML(s.father || "-")}<br>
-      <b>Mother:</b> ${escapeHTML(s.mother || "-")}<br>
-      <b>Parent Mobile:</b> ${escapeHTML(s.phone || "-")}<br>
-      <b>Alternate Mobile:</b> ${escapeHTML(s.alternatePhone || "-")}<br><br>
-
-      <b>Address:</b> ${escapeHTML(s.address || "-")}<br><br>
-
-      <b>Previous School:</b> ${escapeHTML(s.previousSchool || "-")}<br>
-      <b>Previous Class:</b> ${escapeHTML(s.previousClass || "-")}<br>
-      <b>PEN:</b> ${escapeHTML(s.pen || "-")}<br>
-      <b>APAAR:</b> ${escapeHTML(s.apaar || "-")}<br><br>
-
-      <button onclick="editStudent(${s.index})">Edit</button>
-      <button class="delete" onclick="deleteStudent(${s.index})">Delete</button>
-
-    </div>
-  `).join("");
+  return year + "-" + String(year + 1).slice(-2);
 }
 
-document.getElementById("photo").addEventListener("change",function(){
+function getSession() {
+  return localStorage.getItem(SESSION_KEY) || "auto";
+}
+
+function displaySession() {
+  const selected = getSession();
+  const session = selected === "auto"
+    ? automaticSession()
+    : selected;
+
+  document.getElementById("currentSession").textContent =
+    session.replace("-", "–");
+
+  document.getElementById("sessionChoice").value = selected;
+}
+
+function saveSession() {
+  const selected =
+    document.getElementById("sessionChoice").value;
+
+  localStorage.setItem(SESSION_KEY, selected);
+  displaySession();
+
+  alert("Academic Session updated!");
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    return true;
+  } catch (e) {
+    alert("Browser storage full ho sakta hai. Photo ka size kam karein.");
+    return false;
+  }
+}
+
+function value(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function setValue(id, val) {
+  document.getElementById(id).value = val || "";
+}
+
+document.getElementById("photo").addEventListener("change", function() {
   const file = this.files[0];
+  if (!file) return;
 
-  if(!file){
-    currentPhoto = "";
-    document.getElementById("photoPreview").hidden = true;
-    return;
-  }
-
-  if(!file.type.startsWith("image/")){
-    alert("कृपया image file चुनें।");
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
     this.value = "";
     return;
   }
 
-  if(file.size > 2 * 1024 * 1024){
-    alert("Demo के लिए 2 MB से छोटी फोटो चुनें।");
+  if (file.size > 500000) {
+    alert("Please use a photo smaller than 500 KB.");
     this.value = "";
     return;
   }
 
   const reader = new FileReader();
-
-  reader.onload = function(e){
-    currentPhoto = e.target.result;
-    const preview = document.getElementById("photoPreview");
-    preview.src = currentPhoto;
-    preview.hidden = false;
+  reader.onload = function(event) {
+    currentPhoto = event.target.result;
   };
-
   reader.readAsDataURL(file);
 });
 
-form.addEventListener("submit",function(e){
-  e.preventDefault();
+const fields = [
+  "name", "admissionNo", "admissionDate", "className",
+  "section", "rollNo", "dob", "gender", "status",
+  "father", "mother", "mobile", "altMobile",
+  "previousSchool", "previousClass", "pen", "apaar",
+  "aadhaarStatus", "address"
+];
 
-  const data = getFormData();
+document.getElementById("studentForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
 
-  const duplicate = students.some((s,index)=>
-    s.admission.toLowerCase() === data.admission.toLowerCase()
-    && index !== editingIndex
-  );
+  const editId = value("editId");
+  const data = {};
 
-  if(duplicate){
-    alert("यह Admission Number पहले से मौजूद है।");
+  fields.forEach(id => data[id] = value(id));
+
+  data.photo = currentPhoto;
+
+  if (!data.photo && editId) {
+    const old = students.find(s => s.id === editId);
+    if (old) data.photo = old.photo || "";
+  }
+
+  if (!data.name || !data.admissionNo || !data.className) {
+    alert("Please fill all required fields.");
     return;
   }
 
-  if(editingIndex >= 0){
-    students[editingIndex] = data;
-    alert("Student record updated successfully!");
-  }else{
-    students.push(data);
-    alert("Demo student added successfully!");
+  const duplicate = students.find(s =>
+    s.admissionNo.toLowerCase() === data.admissionNo.toLowerCase()
+    && s.id !== editId
+  );
+
+  if (duplicate) {
+    alert("This Admission Number already exists.");
+    return;
   }
 
-  cancelEdit();
+  if (editId) {
+    const index = students.findIndex(s => s.id === editId);
+    if (index !== -1) {
+      students[index] = { ...students[index], ...data };
+    }
+  } else {
+    data.id = String(Date.now()) + Math.random().toString(16).slice(2);
+    students.push(data);
+  }
+
+  if (!saveData()) return;
+
+  alert(editId ? "Student updated!" : "Student saved!");
+  resetForm();
   showStudents();
 });
 
-function editStudent(index){
-  const s = students[index];
+function resetForm() {
+  document.getElementById("studentForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formHeading").textContent =
+    "Add New Student";
+  currentPhoto = "";
+}
 
-  fields.forEach(id=>{
-    document.getElementById(id).value = s[id] || "";
+function escapeHTML(text) {
+  return String(text || "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[char];
   });
+}
+
+function showStudents() {
+  const query = value("search").toLowerCase();
+
+  const filtered = students.filter(s =>
+    [s.name, s.admissionNo, s.className, s.rollNo]
+      .some(x => String(x || "").toLowerCase().includes(query))
+  );
+
+  const tbody = document.getElementById("studentList");
+  tbody.innerHTML = "";
+
+  filtered.forEach(s => {
+    const tr = document.createElement("tr");
+
+    const photo = s.photo
+      ? '<img class="student-photo" src="' + s.photo + '">'
+      : "No Photo";
+
+    tr.innerHTML = `
+      <td>${photo}</td>
+      <td>${escapeHTML(s.name)}</td>
+      <td>${escapeHTML(s.admissionNo)}</td>
+      <td>${escapeHTML(s.className)} ${escapeHTML(s.section)}</td>
+      <td>${escapeHTML(s.rollNo)}</td>
+      <td>${escapeHTML(s.status)}</td>
+      <td>
+        <button class="gold" onclick="editStudent('${s.id}')">Edit</button>
+        <button class="primary" onclick="printID('${s.id}')">ID Card</button>
+        <button class="danger" onclick="deleteStudent('${s.id}')">Delete</button>
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("totalStudents").textContent =
+    "Total Students: " + filtered.length;
+}
+
+function editStudent(id) {
+  const s = students.find(x => x.id === id);
+  if (!s) return;
+
+  fields.forEach(field => setValue(field, s[field]));
+  setValue("editId", s.id);
 
   currentPhoto = s.photo || "";
 
-  const preview = document.getElementById("photoPreview");
-  preview.src = currentPhoto;
-  preview.hidden = !currentPhoto;
+  document.getElementById("formHeading").textContent =
+    "Edit Student";
 
-  editingIndex = index;
-
-  document.getElementById("formTitle").textContent = "✏️ Edit Student";
-  document.getElementById("saveButton").textContent = "Update Student";
-  document.getElementById("cancelButton").hidden = false;
-
-  form.scrollIntoView({behavior:"smooth"});
+  document.getElementById("studentForm")
+    .scrollIntoView({ behavior:"smooth" });
 }
 
-function cancelEdit(){
-  editingIndex = -1;
-  currentPhoto = "";
-  form.reset();
-
-  document.getElementById("photoPreview").hidden = true;
-  document.getElementById("photoPreview").src = "";
-  document.getElementById("formTitle").textContent = "➕ Add New Student";
-  document.getElementById("saveButton").textContent = "Add Student";
-  document.getElementById("cancelButton").hidden = true;
-}
-
-function deleteStudent(index){
-  if(confirm("क्या आप इस विद्यार्थी का डेमो रिकॉर्ड हटाना चाहते हैं?")){
-    students.splice(index,1);
-
-    if(editingIndex === index){
-      cancelEdit();
-    }else if(editingIndex > index){
-      editingIndex--;
-    }
-
-    showStudents();
+function deleteStudent(id) {
+  if (!confirm("Are you sure you want to delete this student?")) {
+    return;
   }
+
+  students = students.filter(s => s.id !== id);
+  if (!saveData()) return;
+  showStudents();
 }
 
-search.addEventListener("input",showStudents);
+function printID(id) {
+  const s = students.find(x => x.id === id);
+  if (!s) return;
 
+  const session = getSession() === "auto"
+    ? automaticSession()
+    : getSession();
+
+  const photo = s.photo
+    ? '<img src="' + s.photo + '" class="photo">'
+    : '<div class="photo placeholder">SRBS</div>';
+
+  const content = `
+  <!DOCTYPE html>
+  <html>
+  <head>
+  <meta charset="UTF-8">
+  <title>SRBS Student ID Card</title>
+  <style>
+    * { box-sizing:border-box; }
+    body {
+      font-family:Arial,sans-serif;
+      padding:20px;
+    }
+    .card {
+      width:340px;
+      min-height:215px;
+      border:3px solid #d5a52c;
+      border-radius:12px;
+      overflow:hidden;
+      color:#102b62;
+    }
+    .head {
+      background:#102b62;
+      color:white;
+      text-align:center;
+      padding:12px 5px;
+      border-bottom:4px solid #d5a52c;
+    }
+    .head h3 { margin:0 0 5px; font-size:17px; }
+    .head p { margin:0; color:#f5d982; font-size:11px; }
+    .body {
+      display:flex;
+      gap:12px;
+      padding:12px;
+    }
+    .photo {
+      width:85px;
+      height:105px;
+      object-fit:cover;
+      border:2px solid #d5a52c;
+      border-radius:5px;
+    }
+    .placeholder {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:bold;
+    }
+    .details {
+      font-size:11px;
+      line-height:1.7;
+    }
+    .details strong { color:#102b62; }
+    .session {
+      background:#102b62;
+      color:white;
+      text-align:center;
+      padding:6px;
+      font-size:12px;
+    }
+    .motto {
+      text-align:center;
+      font-size:10px;
+      padding:5px;
+      color:#8a6710;
+      font-weight:bold;
+    }
+    @media print {
+      body { padding:0; }
+    }
+  </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="head">
+        <h3>SRBS SENIOR SECONDARY SCHOOL</h3>
+        <p>2 km North from Somnath Mandir, Mudadiih, Deoria (U.P.)</p>
+      </div>
+      <div class="body">
+        ${photo}
+        <div class="details">
+          <strong>Name:</strong> ${escapeHTML(s.name)}<br>
+          <strong>Admission No:</strong> ${escapeHTML(s.admissionNo)}<br>
+          <strong>Class:</strong> ${escapeHTML(s.className)}<br>
+          <strong>Section:</strong> ${escapeHTML(s.section)}<br>
+          <strong>Roll No:</strong> ${escapeHTML(s.rollNo)}<br>
+          <strong>DOB:</strong> ${escapeHTML(s.dob)}<br>
+          <strong>Parent:</strong> ${escapeHTML(s.father)}
+        </div>
+      </div>
+      <div class="session">Academic Session: ${escapeHTML(session.replace("-", "–"))}</div>
+      <div class="motto">ARISE AND SHINE</div>
+    </div>
+    <script>
+      window.onload = function() {
+        setTimeout(function(){ window.print(); }, 500);
+      };
+    <\/script>
+  </body>
+  </html>`;
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Please allow pop-ups to print the ID Card.");
+    return;
+  }
+
+  printWindow.document.open();
+  printWindow.document.write(content);
+  printWindow.document.close();
+}
+
+displaySession();
 showStudents();
 </script>
 
