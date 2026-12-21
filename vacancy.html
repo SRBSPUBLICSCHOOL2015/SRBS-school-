@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Recruitment | SRBS School</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#222}
+header{background:#102f68;color:white;text-align:center;padding:25px 12px}
+header h1{margin:0;font-size:27px}
+header p{color:#f5cf65;font-weight:bold;letter-spacing:2px}
+.container{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 14px #0001;margin-bottom:20px}
+h2{color:#123b78}
+.vacancy{border-left:5px solid #d6a52d;padding:12px;background:#f8f9fc;margin:12px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #bbb;border-radius:6px;font-size:15px}
+label{font-weight:bold}
+button{background:#123b78;color:white;border:0;padding:13px 20px;border-radius:6px;font-size:16px;cursor:pointer}
+.note{font-size:13px;color:#666;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<h2 style="color:white">Teacher Recruitment Portal</h2>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Current Job Vacancies</h2>
+<div class="vacancy">
+<h3>Teacher Vacancies</h3>
+<p>वर्तमान में स्कूल द्वारा घोषित रिक्तियों की जानकारी यहाँ प्रकाशित की जाएगी।</p>
+<p><b>Application Status:</b> Vacancy details will be updated soon.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>Online Job Application</h2>
+<p>Interested candidates can fill out the application form.</p>
+
+<form onsubmit="event.preventDefault();alert('यह केवल DEMO फॉर्म है। आपका आवेदन स्कूल को प्राप्त नहीं हुआ है।');">
+
+<label>Candidate Name *</label>
+<input type="text" placeholder="Enter full name" required>
+
+<label>Mobile Number *</label>
+<input type="tel" placeholder="Enter mobile number" required>
+
+<label>Email Address</label>
+<input type="email" placeholder="Enter email">
+
+<label>Post Applied For *</label>
+<select required>
+<option value="">Select Post</option>
+<option>PGT Teacher</option>
+<option>TGT Teacher</option>
+<option>PRT Teacher</option>
+<option>Computer Teacher</option>
+<option>Sports Teacher</option>
+<option>Other</option>
+</select>
+
+<label>Subject</label>
+<input type="text" placeholder="e.g. Mathematics, English">
+
+<label>Educational Qualification *</label>
+<textarea rows="3" placeholder="Enter your qualifications" required></textarea>
+
+<label>Teaching Experience</label>
+<textarea rows="3" placeholder="Enter your experience"></textarea>
+
+<label>Additional Message</label>
+<textarea rows="3" placeholder="Write here"></textarea>
+
+<button type="submit">Submit Application</button>
+</form>
+
+<p class="note">Note: यह अभी DEMO पेज है। इस फॉर्म से कोई आवेदन सेव या स्कूल को भेजा नहीं जाता। वास्तविक आवेदन और CV upload शुरू करने से पहले सुरक्षित सर्वर और निजी डेटाबेस जोड़ना जरूरी है।</p>
+</div>
+
+</div>
+</body>
+</html>
