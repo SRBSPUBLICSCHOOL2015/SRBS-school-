@@ -1,1 +1,213 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRBS Vacancy Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f3f8;color:#26364b}
+header{background:#091c3b;color:white;padding:22px;text-align:center;border-bottom:4px solid #d9ad50}
+header h1{margin:0;font-size:25px}
+header p{color:#d9ad50;font-weight:bold;letter-spacing:2px}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:10px;margin-bottom:20px;box-shadow:0 3px 15px #0001}
+h2{color:#102b59}
+label{font-weight:bold;display:block;margin-top:12px}
+input,select,textarea{width:100%;padding:12px;margin-top:7px;border:1px solid #bbb;border-radius:6px;font-size:15px}
+button{border:0;border-radius:5px;padding:11px 16px;background:#102b59;color:white;margin:7px 5px 0 0;cursor:pointer}
+.delete{background:#b52b35}
+.edit{background:#b18425}
+.vacancy{border:1px solid #ddd;border-left:5px solid #d9ad50;border-radius:7px;padding:15px;margin:12px 0}
+.status{font-weight:bold;color:green}
+.closed{color:#b52b35}
+.small{font-size:12px;color:#666;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<h2 style="color:white">Admin Vacancy Management</h2>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2 id="formTitle">Add New Vacancy</h2>
+
+<form id="vacancyForm">
+<input type="hidden" id="editId">
+
+<label>Post Name *</label>
+<input id="post" placeholder="PGT Mathematics Teacher" required>
+
+<label>Subject</label>
+<input id="subject" placeholder="Mathematics">
+
+<label>Qualification *</label>
+<textarea id="qualification" rows="3" placeholder="Required qualification" required></textarea>
+
+<label>Experience</label>
+<input id="experience" placeholder="e.g. 2 years">
+
+<label>Salary Range</label>
+<input id="salary" placeholder="e.g. ₹15,000 - ₹25,000">
+
+<label>Number of Vacancies</label>
+<input id="seats" type="number" min="1" value="1">
+
+<label>Last Date to Apply *</label>
+<input id="lastDate" type="date" required>
+
+<label>Vacancy Status</label>
+<select id="status">
+<option value="Active">Active</option>
+<option value="Closed">Closed</option>
+</select>
+
+<button type="submit" id="saveBtn">Save Vacancy</button>
+<button type="button" id="cancelBtn" style="display:none;background:#666">Cancel Edit</button>
+</form>
+</div>
+
+<div class="card">
+<h2>All Vacancies</h2>
+<div id="vacancyList">Loading...</div>
+</div>
+
+<p class="small">
+DEMO ONLY: यह जानकारी केवल इसी ब्राउज़र के localStorage में सेव होती है।
+यह सुरक्षित Admin Login या साझा ऑनलाइन डेटाबेस नहीं है।
+इसमें वास्तविक उम्मीदवारों की निजी जानकारी न डालें।
+</p>
+
+</div>
+
+<script>
+const KEY = "srbs_vacancy_demo_v1";
+let vacancies = [];
+
+function loadData(){
+  try{
+    vacancies = JSON.parse(localStorage.getItem(KEY) || "[]");
+    if(!Array.isArray(vacancies)) vacancies = [];
+  }catch(e){
+    vacancies = [];
+  }
+}
+
+function saveData(){
+  localStorage.setItem(KEY,JSON.stringify(vacancies));
+  render();
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+
+function render(){
+  const list = document.getElementById("vacancyList");
+
+  if(vacancies.length === 0){
+    list.innerHTML = "<p>No vacancies added yet.</p>";
+    return;
+  }
+
+  list.innerHTML = vacancies.map(v => `
+    <div class="vacancy">
+      <h3>${escapeHTML(v.post)}</h3>
+      <p><b>Subject:</b> ${escapeHTML(v.subject || "-")}</p>
+      <p><b>Qualification:</b> ${escapeHTML(v.qualification)}</p>
+      <p><b>Experience:</b> ${escapeHTML(v.experience || "-")}</p>
+      <p><b>Salary:</b> ${escapeHTML(v.salary || "-")}</p>
+      <p><b>Seats:</b> ${escapeHTML(v.seats)}</p>
+      <p><b>Last Date:</b> ${escapeHTML(v.lastDate)}</p>
+      <p class="${v.status === "Active" ? "status" : "closed"}">
+        ${escapeHTML(v.status)}
+      </p>
+      <button class="edit" onclick="editVacancy('${v.id}')">Edit</button>
+      <button class="delete" onclick="deleteVacancy('${v.id}')">Delete</button>
+    </div>
+  `).join("");
+}
+
+document.getElementById("vacancyForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const id = document.getElementById("editId").value;
+
+  const item = {
+    id: id || String(Date.now()),
+    post: document.getElementById("post").value.trim(),
+    subject: document.getElementById("subject").value.trim(),
+    qualification: document.getElementById("qualification").value.trim(),
+    experience: document.getElementById("experience").value.trim(),
+    salary: document.getElementById("salary").value.trim(),
+    seats: document.getElementById("seats").value,
+    lastDate: document.getElementById("lastDate").value,
+    status: document.getElementById("status").value
+  };
+
+  if(id){
+    vacancies = vacancies.map(v => v.id === id ? item : v);
+  }else{
+    vacancies.push(item);
+  }
+
+  saveData();
+  this.reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formTitle").textContent = "Add New Vacancy";
+  document.getElementById("saveBtn").textContent = "Save Vacancy";
+  document.getElementById("cancelBtn").style.display = "none";
+  document.getElementById("seats").value = 1;
+  alert("Vacancy saved successfully!");
+});
+
+function editVacancy(id){
+  const v = vacancies.find(x => x.id === id);
+  if(!v) return;
+
+  document.getElementById("editId").value = v.id;
+  document.getElementById("post").value = v.post;
+  document.getElementById("subject").value = v.subject;
+  document.getElementById("qualification").value = v.qualification;
+  document.getElementById("experience").value = v.experience;
+  document.getElementById("salary").value = v.salary;
+  document.getElementById("seats").value = v.seats;
+  document.getElementById("lastDate").value = v.lastDate;
+  document.getElementById("status").value = v.status;
+
+  document.getElementById("formTitle").textContent = "Edit Vacancy";
+  document.getElementById("saveBtn").textContent = "Update Vacancy";
+  document.getElementById("cancelBtn").style.display = "inline-block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteVacancy(id){
+  if(!confirm("Are you sure you want to delete this vacancy?")) return;
+  vacancies = vacancies.filter(v => v.id !== id);
+  saveData();
+}
+
+document.getElementById("cancelBtn").addEventListener("click",function(){
+  document.getElementById("vacancyForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formTitle").textContent = "Add New Vacancy";
+  document.getElementById("saveBtn").textContent = "Save Vacancy";
+  this.style.display = "none";
+  document.getElementById("seats").value = 1;
+});
+
+loadData();
+render();
+</script>
+
+</body>
+</html>
