@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRBS Candidate Applications</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5fa;color:#24344b}
+header{background:#102b59;color:white;text-align:center;padding:22px;border-bottom:4px solid #d9ad50}
+header p{color:#e9c36e;letter-spacing:3px}
+main{max-width:950px;margin:auto;padding:18px}
+.card{background:white;padding:20px;border-radius:10px;margin:18px 0;box-shadow:0 3px 12px #0001}
+h2{color:#102b59}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select,textarea{width:100%;padding:12px;margin-top:6px;border:1px solid #bbb;border-radius:6px}
+button{padding:11px 15px;border:0;border-radius:5px;background:#102b59;color:white;margin:8px 5px 0 0;cursor:pointer}
+.delete{background:#b52b35}
+.application{border-left:5px solid #d9ad50;background:#fafbfe;padding:15px;margin:12px 0;border-radius:7px}
+.status{font-weight:bold;color:#14743d}
+.note{font-size:13px;color:#666;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<h2 style="color:white">Candidate Applications</h2>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Add Demo Candidate</h2>
+
+<form id="appForm">
+
+<label>Candidate Name *</label>
+<input id="name" required placeholder="Candidate name">
+
+<label>Post Applied For *</label>
+<input id="post" required placeholder="PGT Mathematics">
+
+<label>Subject</label>
+<input id="subject" placeholder="Mathematics">
+
+<label>Qualification</label>
+<textarea id="qualification" rows="2" placeholder="Educational qualification"></textarea>
+
+<label>Experience</label>
+<input id="experience" placeholder="2 Years">
+
+<label>Application Date</label>
+<input type="date" id="date" required>
+
+<label>Application Status</label>
+<select id="status">
+<option>Received</option>
+<option>Shortlisted</option>
+<option>Interview Scheduled</option>
+<option>Selected</option>
+<option>Rejected</option>
+</select>
+
+<button type="submit">Save Demo Application</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Candidate List</h2>
+<div id="list"></div>
+</div>
+
+<p class="note">
+DEMO ONLY: यह जानकारी केवल इसी ब्राउज़र के localStorage में सेव होती है।
+यह वास्तविक उम्मीदवारों के आवेदन प्राप्त नहीं करता और सुरक्षित Admin Login नहीं है।
+वास्तविक उम्मीदवारों का मोबाइल नंबर, CV या निजी दस्तावेज़ यहाँ न डालें।
+</p>
+
+</main>
+
+<script>
+const KEY="srbs_candidate_demo_v1";
+let candidates=[];
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function load(){
+ try{
+  candidates=JSON.parse(localStorage.getItem(KEY)||"[]");
+  if(!Array.isArray(candidates)) candidates=[];
+ }catch(e){candidates=[];}
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(candidates));
+ render();
+}
+
+function render(){
+ const list=document.getElementById("list");
+ if(!candidates.length){
+  list.innerHTML="<p>No applications available.</p>";
+  return;
+ }
+
+ list.innerHTML=candidates.map(c=>`
+ <div class="application">
+ <h3>${escapeHTML(c.name)}</h3>
+ <p><b>Post:</b> ${escapeHTML(c.post)}</p>
+ <p><b>Subject:</b> ${escapeHTML(c.subject||"-")}</p>
+ <p><b>Qualification:</b> ${escapeHTML(c.qualification||"-")}</p>
+ <p><b>Experience:</b> ${escapeHTML(c.experience||"-")}</p>
+ <p><b>Application Date:</b> ${escapeHTML(c.date)}</p>
+ <p class="status">Status: ${escapeHTML(c.status)}</p>
+
+ <label>Update Status</label>
+ <select onchange="updateStatus('${c.id}',this.value)">
+ <option ${c.status==="Received"?"selected":""}>Received</option>
+ <option ${c.status==="Shortlisted"?"selected":""}>Shortlisted</option>
+ <option ${c.status==="Interview Scheduled"?"selected":""}>Interview Scheduled</option>
+ <option ${c.status==="Selected"?"selected":""}>Selected</option>
+ <option ${c.status==="Rejected"?"selected":""}>Rejected</option>
+ </select>
+
+ <button class="delete" onclick="deleteCandidate('${c.id}')">Delete</button>
+ </div>
+ `).join("");
+}
+
+document.getElementById("appForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const candidate={
+ id:String(Date.now()),
+ name:document.getElementById("name").value.trim(),
+ post:document.getElementById("post").value.trim(),
+ subject:document.getElementById("subject").value.trim(),
+ qualification:document.getElementById("qualification").value.trim(),
+ experience:document.getElementById("experience").value.trim(),
+ date:document.getElementById("date").value,
+ status:document.getElementById("status").value
+ };
+
+ candidates.push(candidate);
+ save();
+ this.reset();
+ alert("Demo application saved!");
+});
+
+function updateStatus(id,status){
+ candidates=candidates.map(c=>c.id===id?{...c,status}:c);
+ save();
+}
+
+function deleteCandidate(id){
+ if(!confirm("Delete this demo application?"))return;
+ candidates=candidates.filter(c=>c.id!==id);
+ save();
+}
+
+load();
+render();
+</script>
+
+</body>
+</html>
