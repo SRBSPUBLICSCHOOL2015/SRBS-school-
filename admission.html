@@ -1,68 +1,116 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online Admission | SRBS School</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Admission - SRBS School</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;font-family:Arial,sans-serif;
- background:#f2f5fa;color:#20324b
+  margin:0;background:#f2f5fb;
+  font-family:Arial,sans-serif;color:#172554
 }
 header{
- background:#102b59;color:white;
- text-align:center;padding:25px 12px;
- border-bottom:4px solid #d9ad50
+  background:#071b49;color:white;text-align:center;
+  padding:20px 10px;border-bottom:5px solid #d4af37
 }
-header h1{font-size:25px}
-header p{color:#f0c66d;letter-spacing:3px}
+header img{
+  width:100px;height:100px;object-fit:contain;
+  background:white;border-radius:50%;padding:5px
+}
+header h1{font-size:23px;margin:10px 0 5px}
+header p{font-size:13px;margin:5px}
 .container{
- max-width:750px;margin:30px auto;padding:20px
+  max-width:760px;margin:20px auto;padding:18px;
+  background:white;border-radius:12px;
+  box-shadow:0 3px 12px #00000015
 }
-form{
- background:white;padding:25px;
- border-radius:12px;
- box-shadow:0 4px 20px #00000012
+h2{text-align:center;color:#071b49}
+.section{
+  background:#071b49;color:white;padding:11px;
+  border-left:5px solid #d4af37;margin-top:22px
 }
-h2{color:#102b59}
-label{
- display:block;margin-top:17px;
- font-weight:bold;font-size:14px
-}
+label{display:block;font-weight:bold;margin-top:14px}
 input,select,textarea{
- width:100%;padding:13px;margin-top:7px;
- border:1px solid #ccd4e0;border-radius:6px;
- font-size:15px
+  width:100%;padding:12px;margin-top:6px;
+  border:1px solid #b9c4d8;border-radius:6px;
+  font-size:15px
+}
+textarea{min-height:75px}
+.buttons{
+  display:flex;flex-wrap:wrap;gap:9px;margin-top:22px
 }
 button{
- width:100%;padding:15px;margin-top:25px;
- background:#102b59;color:white;
- border:0;border-radius:6px;
- font-size:17px;font-weight:bold
+  flex:1;min-width:130px;padding:13px;border:0;
+  border-radius:6px;font-size:14px;font-weight:bold;
+  cursor:pointer
 }
-.note{font-size:13px;color:#65748b;line-height:1.6}
-footer{
- text-align:center;background:#091c3b;
- color:white;padding:20px;margin-top:30px
+.blue{background:#071b49;color:white}
+.gold{background:#d4af37;color:#071b49}
+.grey{background:#e5e7eb;color:#222}
+.green{background:#167344;color:white}
+.red{background:#a52222;color:white}
+#message{text-align:center;font-weight:bold;margin-top:15px}
+#preview{
+  display:none;position:fixed;inset:0;overflow:auto;
+  background:#f2f5fb;padding:12px;z-index:10
+}
+.preview-sheet{
+  max-width:760px;margin:10px auto;background:white;
+  padding:22px;border-radius:8px
+}
+.preview-header{
+  text-align:center;border-bottom:3px solid #d4af37;
+  padding-bottom:12px
+}
+.preview-header img{width:75px;height:75px;object-fit:contain}
+.preview-header h2{margin:7px 0}
+.preview-row{
+  padding:9px 3px;border-bottom:1px solid #ddd;
+  display:flex;gap:12px;flex-wrap:wrap
+}
+.preview-row strong{min-width:160px}
+.note{font-size:12px;color:#555}
+footer{text-align:center;padding:18px;color:#555;font-size:13px}
+@media print{
+  body{background:white}
+  body *{visibility:hidden}
+  #preview,#preview *{visibility:visible}
+  #preview{
+    display:block!important;position:absolute;inset:0;
+    overflow:visible;background:white;padding:0
+  }
+  .preview-sheet{
+    max-width:none;margin:0;padding:12px;
+    box-shadow:none;border-radius:0
+  }
+  .no-print{display:none!important}
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
-<p>ARISE AND SHINE</p>
-<h3>ONLINE ADMISSION ENQUIRY</h3>
+  <img src="IMG-20260207-WA0011%20(1).jpg"
+       alt="SRBS School Logo">
+  <h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+  <p><b>ARISE AND SHINE</b></p>
+  <p>2 km North from Somnath Mandir, Mudadiih, Deoria (U.P.)</p>
+  <p>Phone / WhatsApp: 9532700621</p>
 </header>
 
-<div class="container">
-<form id="admissionForm">
-<h2>Student Details</h2>
-<p class="note">Please fill in the correct information.</p>
+<div class="container" id="formArea">
+<h2>ONLINE ADMISSION FORM</h2>
+<p style="text-align:center">Nursery to Class 12 | CBSE Pattern</p>
 
-<label>Student Full Name *</label>
-<input name="student" required placeholder="Enter student name">
+<form id="admissionForm">
+
+<div class="section">1. Student Details</div>
+
+<label>Student's Full Name *</label>
+<input name="student_name" required>
 
 <label>Date of Birth *</label>
 <input type="date" name="dob" required>
@@ -76,7 +124,7 @@ footer{
 </select>
 
 <label>Admission Class *</label>
-<select name="class" required>
+<select name="admission_class" required>
 <option value="">Select Class</option>
 <option>Nursery</option>
 <option>LKG</option>
@@ -95,50 +143,264 @@ footer{
 <option>Class 12</option>
 </select>
 
-<label>Father's Name *</label>
-<input name="father" required>
+<div class="section">2. Parent / Guardian Details</div>
 
-<label>Mother's Name</label>
-<input name="mother">
+<label>Father's Full Name *</label>
+<input name="father_name" required>
 
-<label>Parent Mobile Number *</label>
-<input type="tel" name="phone" pattern="[0-9]{10}"
- maxlength="10" required placeholder="10 digit mobile number">
+<label>Mother's Full Name *</label>
+<input name="mother_name" required>
 
-<label>Full Address *</label>
-<textarea name="address" rows="3" required></textarea>
+<label>Parent / Guardian Mobile Number *</label>
+<input name="parent_mobile" type="tel"
+       pattern="[0-9]{10}" maxlength="10"
+       placeholder="10 digit mobile number" required>
 
-<label>Previous School</label>
-<input name="previous" placeholder="Previous school name">
+<label>Email Address (Optional)</label>
+<input name="email" type="email">
+
+<label>Full Residential Address *</label>
+<textarea name="address" required></textarea>
+
+<div class="section">3. Previous School Details</div>
+
+<label>Previous School Name</label>
+<input name="previous_school">
 
 <label>Previous Class</label>
-<input name="previousClass" placeholder="Last studied class">
+<select name="previous_class">
+<option value="">Select Previous Class</option>
+<option>Not Applicable</option>
+<option>Nursery</option>
+<option>LKG</option>
+<option>UKG</option>
+<option>Class 1</option>
+<option>Class 2</option>
+<option>Class 3</option>
+<option>Class 4</option>
+<option>Class 5</option>
+<option>Class 6</option>
+<option>Class 7</option>
+<option>Class 8</option>
+<option>Class 9</option>
+<option>Class 10</option>
+<option>Class 11</option>
+</select>
 
-<p class="note">
-* Required fields. This is currently a demonstration form.
-Your information is not submitted to the school server.
-Please do not enter sensitive identity information here.
-</p>
+<div class="buttons">
+<button type="button" class="blue" onclick="saveDraft()">
+Save as Draft
+</button>
+<button type="button" class="gold" onclick="loadDraft()">
+Open Saved Draft
+</button>
+<button type="button" class="green" onclick="showPreview()">
+Preview Form
+</button>
+<button type="reset" class="grey">
+Clear Form
+</button>
+</div>
 
-<button type="submit">Submit Enquiry</button>
-<p id="message" role="status"></p>
 </form>
+
+<p id="message"></p>
+<p class="note">
+* Star marked fields are compulsory. Please check all details before final submission.
+</p>
+</div>
+
+<div id="preview">
+  <div class="preview-sheet">
+    <div class="preview-header">
+      <img src="IMG-20260207-WA0011%20(1).jpg"
+           alt="School Logo">
+      <h2>SRBS SENIOR SECONDARY SCHOOL</h2>
+      <b>ARISE AND SHINE</b>
+      <p>2 km North from Somnath Mandir, Mudadiih, Deoria (U.P.)</p>
+      <p>ONLINE ADMISSION FORM</p>
+    </div>
+
+    <h3>Application Details</h3>
+    <div id="applicationNumberArea"></div>
+    <div id="previewDetails"></div>
+
+    <p style="margin-top:35px">
+      Parent / Guardian Signature: __________________
+    </p>
+    <p style="margin-top:25px">
+      Date: __________________
+    </p>
+    <p style="margin-top:35px;text-align:right">
+      School Office Signature: __________________
+    </p>
+
+    <div class="buttons no-print">
+      <button class="grey" onclick="backToEdit()">Edit Form</button>
+      <button class="blue" id="finalButton" onclick="finalSubmit()">
+        Final Submit
+      </button>
+      <button class="green" onclick="printForm()">Print Form</button>
+      <button class="red" onclick="closePreview()">Close</button>
+    </div>
+
+    <p class="note no-print">
+      Final Submit is currently a local demo. It does not send the
+      application to the school database.
+    </p>
+  </div>
 </div>
 
 <footer>
-SRBS SENIOR SECONDARY SCHOOL<br>
-ARISE AND SHINE<br>
-Mudadiih, Deoria, Uttar Pradesh<br>
-9532700621
+© SRBS Senior Secondary School | ARISE AND SHINE
 </footer>
 
 <script>
-document.getElementById("admissionForm")
-.addEventListener("submit",function(e){
- e.preventDefault();
- document.getElementById("message").textContent =
- "Demo only: Your enquiry has not been sent. Please contact the school at 9532700621.";
-});
+const form = document.getElementById("admissionForm");
+const draftKey = "srbs_admission_draft";
+const finalKey = "srbs_admission_final";
+let currentData = null;
+let currentApplicationNumber = "";
+
+function getFormData(){
+  const data = {};
+  new FormData(form).forEach((value,key)=>{
+    data[key] = value;
+  });
+  return data;
+}
+
+function showMessage(text,color){
+  const msg = document.getElementById("message");
+  msg.textContent = text;
+  msg.style.color = color;
+}
+
+function saveDraft(){
+  try{
+    localStorage.setItem(draftKey,JSON.stringify(getFormData()));
+    showMessage("Draft saved on this device successfully!","green");
+  }catch(e){
+    showMessage("Draft could not be saved on this device.","red");
+  }
+}
+
+function loadDraft(){
+  const saved = localStorage.getItem(draftKey);
+  if(!saved){
+    showMessage("No saved draft found on this device.","red");
+    return;
+  }
+
+  const data = JSON.parse(saved);
+  Object.keys(data).forEach(key=>{
+    const field = form.elements.namedItem(key);
+    if(field) field.value = data[key];
+  });
+  showMessage("Draft opened. You can edit the details.","green");
+}
+
+function showPreview(){
+  if(!form.reportValidity()) return;
+
+  currentData = getFormData();
+  renderPreview(currentData);
+  document.getElementById("preview").style.display = "block";
+  document.getElementById("formArea").style.display = "none";
+}
+
+function renderPreview(data){
+  const labels = {
+    student_name:"Student's Name",
+    dob:"Date of Birth",
+    gender:"Gender",
+    admission_class:"Admission Class",
+    father_name:"Father's Name",
+    mother_name:"Mother's Name",
+    parent_mobile:"Parent Mobile",
+    email:"Email",
+    address:"Address",
+    previous_school:"Previous School",
+    previous_class:"Previous Class"
+  };
+
+  const box = document.getElementById("previewDetails");
+  box.innerHTML = "";
+
+  Object.keys(labels).forEach(key=>{
+    const row = document.createElement("div");
+    row.className = "preview-row";
+
+    const title = document.createElement("strong");
+    title.textContent = labels[key];
+
+    const value = document.createElement("span");
+    value.textContent = data[key] || "Not provided";
+
+    row.appendChild(title);
+    row.appendChild(value);
+    box.appendChild(row);
+  });
+
+  document.getElementById("applicationNumberArea").textContent =
+    currentApplicationNumber
+      ? "Application Number: " + currentApplicationNumber
+      : "Application Number: Will be generated after Final Submit";
+}
+
+function backToEdit(){
+  document.getElementById("preview").style.display = "none";
+  document.getElementById("formArea").style.display = "block";
+}
+
+function closePreview(){
+  document.getElementById("preview").style.display = "none";
+  document.getElementById("formArea").style.display = "block";
+}
+
+function finalSubmit(){
+  if(!currentData) return;
+
+  if(localStorage.getItem(finalKey)){
+    alert("A final application is already saved in this browser.");
+    return;
+  }
+
+  if(!confirm("Are you sure? Please confirm Final Submit.")) return;
+
+  const now = new Date();
+  const datePart =
+    now.getFullYear().toString() +
+    String(now.getMonth()+1).padStart(2,"0") +
+    String(now.getDate()).padStart(2,"0");
+
+  const randomPart = Math.floor(1000 + Math.random()*9000);
+  currentApplicationNumber = "SRBS-" + datePart + "-" + randomPart;
+
+  const finalRecord = {
+    application_number: currentApplicationNumber,
+    submitted_at: now.toISOString(),
+    details: currentData
+  };
+
+  try{
+    localStorage.setItem(finalKey,JSON.stringify(finalRecord));
+    localStorage.removeItem(draftKey);
+    renderPreview(currentData);
+    document.getElementById("finalButton").disabled = true;
+    document.getElementById("finalButton").textContent = "Submitted";
+    alert("Demo submission saved on this device. Application Number: " +
+          currentApplicationNumber);
+  }catch(e){
+    alert("Could not save the application on this device.");
+    currentApplicationNumber = "";
+  }
+}
+
+function printForm(){
+  window.print();
+}
 </script>
+
 </body>
 </html>
