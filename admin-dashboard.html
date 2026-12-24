@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRBS Admin Control Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5fa;color:#24344b}
+header{background:#102b59;color:white;text-align:center;padding:23px;border-bottom:4px solid #d9ad50}
+header h1{font-size:23px}
+header p{color:#e9c36e;letter-spacing:2px}
+main{max-width:1100px;margin:auto;padding:20px}
+.welcome,.card{background:white;padding:20px;border-radius:10px;box-shadow:0 3px 12px #0001}
+.welcome{margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{border-bottom:3px solid #d9ad50}
+.card h3{color:#102b59}
+.card p{color:#64748b;line-height:1.5}
+.icon{font-size:30px}
+button{background:#102b59;color:white;border:0;padding:12px 18px;border-radius:5px;cursor:pointer}
+#status{text-align:center;padding:35px}
+footer{background:#091c3b;color:white;text-align:center;padding:20px;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<h3>ADMIN CONTROL PANEL</h3>
+</header>
+
+<main>
+<div id="status">Verifying Admin Login...</div>
+
+<div id="dashboard" hidden>
+<div class="welcome">
+<h2>Welcome, System Admin</h2>
+<p id="userEmail"></p>
+<button id="logoutBtn">Logout</button>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">👥</div>
+<h3>User Management</h3>
+<p>Principal, Staff, Teacher, Student और Parent Accounts का प्रबंधन।</p>
+<p>अगले चरण में सुरक्षित Account Controls जोड़े जाएँगे।</p>
+</div>
+
+<div class="card">
+<div class="icon">🔐</div>
+<h3>Roles & Permissions</h3>
+<p>अलग-अलग Users के अधिकार और भूमिकाएँ नियंत्रित करना।</p>
+<p>Role बदलने की सुविधा सुरक्षित Server Function से जुड़ेगी।</p>
+</div>
+
+<div class="card">
+<div class="icon">🏫</div>
+<h3>School Management</h3>
+<p>School के विभागों और Management सुविधाओं का नियंत्रण।</p>
+<a href="admin.html">Open School Management</a>
+</div>
+
+<div class="card">
+<div class="icon">📋</div>
+<h3>Staff Records</h3>
+<p>Staff और Teacher Records का प्रबंधन।</p>
+<a href="teachers.html">Open Teachers</a>
+</div>
+
+<div class="card">
+<div class="icon">📊</div>
+<h3>System Reports</h3>
+<p>System और Account Management Reports।</p>
+</div>
+
+<div class="card">
+<div class="icon">⚙️</div>
+<h3>Security Settings</h3>
+<p>Login और Access Control की निगरानी।</p>
+</div>
+
+</div>
+</div>
+</main>
+
+<footer>
+SRBS SENIOR SECONDARY SCHOOL<br>
+Mudadiih, Deoria, Uttar Pradesh
+</footer>
+
+<script>
+const SUPABASE_URL = "https://obekvpyvhpvypvthabdb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function verifyAdmin() {
+  const status = document.getElementById("status");
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  const user = data.session.user;
+
+  const { data: roleData, error: roleError } = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || !roleData || roleData.role !== "admin") {
+    status.textContent = "Access denied. Admin account required.";
+    await db.auth.signOut();
+    setTimeout(() => {
+      window.location.replace("login.html");
+    }, 2000);
+    return;
+  }
+
+  document.getElementById("userEmail").textContent = user.email;
+  status.hidden = true;
+  document.getElementById("dashboard").hidden = false;
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert("Logout failed. Please try again.");
+    return;
+  }
+  window.location.replace("login.html");
+});
+
+verifyAdmin();
+</script>
+</body>
+</html>
