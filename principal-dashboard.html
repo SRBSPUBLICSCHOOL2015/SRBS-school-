@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRBS Principal Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5fa;color:#24344b}
+header{background:#102b59;color:white;text-align:center;padding:22px;border-bottom:4px solid #d9ad50}
+header h1{font-size:23px;margin:5px}
+header p{color:#e9c36e;letter-spacing:2px}
+main{max-width:1100px;margin:auto;padding:20px}
+.welcome{background:white;padding:18px;border-radius:9px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:10px;border-bottom:3px solid #d9ad50;box-shadow:0 3px 12px #0001}
+.card h3{color:#102b59;margin-top:8px}
+.card p{color:#64748b;line-height:1.5}
+.icon{font-size:30px}
+a{display:inline-block;background:#102b59;color:white;padding:10px 14px;text-decoration:none;border-radius:5px}
+a:hover{background:#d9ad50;color:#102b59}
+button{background:#9b2525;color:white;border:0;padding:11px 18px;border-radius:5px;font-size:15px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#status{text-align:center;padding:35px}
+footer{text-align:center;background:#091c3b;color:white;padding:20px;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
+<p>ARISE AND SHINE</p>
+<h3>PRINCIPAL DASHBOARD</h3>
+</header>
+
+<main>
+<div id="status">Verifying Principal Login...</div>
+
+<div id="dashboard" hidden>
+<div class="welcome">
+<div class="top">
+<div>
+<h2>Welcome, Principal</h2>
+<p id="userEmail"></p>
+</div>
+<button id="logoutBtn">Logout</button>
+</div>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">🎓</div>
+<h3>Students</h3>
+<p>Student Management</p>
+<a href="students.html">Open Students</a>
+</div>
+
+<div class="card">
+<div class="icon">👩‍🏫</div>
+<h3>Teachers</h3>
+<p>Teacher Information and Management</p>
+<a href="teachers.html">Open Teachers</a>
+</div>
+
+<div class="card">
+<div class="icon">📅</div>
+<h3>Teacher Attendance</h3>
+<p>Daily Attendance and Monthly Reports</p>
+<a href="teacher-attendance.html">Open Attendance</a>
+</div>
+
+<div class="card">
+<div class="icon">💰</div>
+<h3>Fees</h3>
+<p>Fee Management</p>
+<a href="javascript:void(0)">Coming Soon</a>
+</div>
+
+<div class="card">
+<div class="icon">📋</div>
+<h3>Admissions</h3>
+<p>Admission Applications</p>
+<a href="admission.html">Open Admission Form</a>
+</div>
+
+<div class="card">
+<div class="icon">📄</div>
+<h3>Candidate Applications</h3>
+<p>Teacher Recruitment Applications</p>
+<a href="applications-admin.html">Open Applications</a>
+</div>
+
+<div class="card">
+<div class="icon">📢</div>
+<h3>Notices</h3>
+<p>School Notices and Updates</p>
+<a href="javascript:void(0)">Coming Soon</a>
+</div>
+
+<div class="card">
+<div class="icon">📊</div>
+<h3>Results</h3>
+<p>Examination Results Management</p>
+<a href="javascript:void(0)">Coming Soon</a>
+</div>
+
+<div class="card">
+<div class="icon">📈</div>
+<h3>Reports</h3>
+<p>School Reports</p>
+<a href="javascript:void(0)">Coming Soon</a>
+</div>
+
+<div class="card">
+<div class="icon">⚙️</div>
+<h3>School Settings</h3>
+<p>School Management Settings</p>
+<a href="javascript:void(0)">Coming Soon</a>
+</div>
+
+</div>
+</div>
+</main>
+
+<footer>
+SRBS SENIOR SECONDARY SCHOOL<br>
+Mudadiih, Deoria, Uttar Pradesh
+</footer>
+
+<script>
+const SUPABASE_URL = "https://obekvpyvhpvypvthabdb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function verifyPrincipal() {
+  const status = document.getElementById("status");
+
+  const { data: sessionData, error: sessionError } =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  const user = sessionData.session.user;
+
+  const { data: roleData, error: roleError } = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || !roleData || roleData.role !== "principal") {
+    await db.auth.signOut();
+    window.location.replace("login.html");
+    return;
+  }
+
+  document.getElementById("userEmail").textContent = user.email;
+  status.hidden = true;
+  document.getElementById("dashboard").hidden = false;
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert("Logout nahi ho saka. Dobara try karein.");
+    return;
+  }
+  window.location.replace("login.html");
+});
+
+verifyPrincipal();
+</script>
+</body>
+</html>
