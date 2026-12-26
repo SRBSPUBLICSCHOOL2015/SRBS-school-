@@ -1,325 +1,295 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SRBS Admin Control Panel</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRBS Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f3f5fa;
- color:#24344b;
-}
-
-header{
- background:#102b59;
- color:white;
- text-align:center;
- padding:23px 15px;
- border-bottom:4px solid #d9ad50;
-}
-
-header h1{font-size:23px;margin:5px}
-header p{color:#e9c36e;letter-spacing:2px}
-header h3{margin-bottom:0}
-
-main{
- max-width:1100px;
- margin:auto;
- padding:20px;
-}
-
-.welcome,.card{
- background:white;
- padding:20px;
- border-radius:10px;
- box-shadow:0 3px 12px #0001;
-}
-
-.welcome{margin-bottom:20px}
-
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:16px;
-}
-
-.card{
- border-bottom:3px solid #d9ad50;
- display:flex;
- flex-direction:column;
-}
-
-.card h3{color:#102b59}
-.card p{color:#64748b;line-height:1.5}
-.icon{font-size:30px}
-
-button,.card-link{
- background:#102b59;
- color:white;
- border:0;
- padding:12px 18px;
- border-radius:5px;
- cursor:pointer;
- text-decoration:none;
- display:inline-block;
- text-align:center;
- font-size:14px;
- margin-top:auto;
-}
-
-button:hover,.card-link:hover{
- background:#1c4785;
-}
-
-#status{
- text-align:center;
- padding:35px;
- font-weight:bold;
-}
-
-.notice{
- display:none;
- background:#fff8e7;
- border-left:4px solid #d9ad50;
- padding:15px;
- margin-top:20px;
- border-radius:6px;
- line-height:1.6;
-}
-
-footer{
- background:#091c3b;
- color:white;
- text-align:center;
- padding:20px;
- margin-top:30px;
-}
-
-[hidden]{display:none!important}
-
-@media(max-width:500px){
- header h1{font-size:19px}
- main{padding:12px}
- .card,.welcome{padding:16px}
-}
+body{margin:0;font-family:Arial,sans-serif;background:#eef3fb;color:#172554}
+header{background:#092b68;color:white;padding:20px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{color:#f5cf65;margin:8px 0 0}
+main{max-width:950px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 10px #00000012}
+h2{color:#092b68;margin-top:0}
+input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #b8c7df;border-radius:7px;font-size:15px}
+button{background:#0b3478;color:white;border:0;padding:11px 15px;border-radius:7px;margin:4px;cursor:pointer}
+button.gold{background:#bd8a16}
+button.red{background:#b42318}
+button:disabled{opacity:.5}
+#message{padding:12px;border-radius:7px;display:none;margin:12px 0}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:10px;border-bottom:1px solid #dce4f0;text-align:left;font-size:14px}
+th{background:#e8effa}
+.table-wrap{overflow-x:auto}
+.small{font-size:13px;color:#64748b}
 </style>
 </head>
-
 <body>
 
 <header>
-<h1>SRBS SENIOR SECONDARY SCHOOL</h1>
-<p>ARISE AND SHINE</p>
-<h3>ADMIN CONTROL PANEL</h3>
+<h1>SRBS ADMIN CONTROL PANEL</h1>
+<p>ARISE AND SHINE | System Administration</p>
 </header>
 
 <main>
-
-<div id="status">Verifying Admin Login...</div>
-
-<div id="dashboard" hidden>
-
-<div class="welcome">
-<h2>Welcome, System Admin</h2>
-<p id="userEmail"></p>
-<button id="logoutBtn" type="button">Logout</button>
-</div>
-
-<div class="grid">
-
 <div class="card">
-<div class="icon">👥</div>
-<h3>User Management</h3>
-<p>Principal, Staff, Teacher, Student और Parent Accounts का प्रबंधन।</p>
-<button type="button" onclick="showNotice('users')">
-Open User Management
-</button>
+<h2>Welcome, Admin</h2>
+<p>यहाँ से ERP User Accounts और Roles नियंत्रित करें।</p>
+<button onclick="loadUsers()">Refresh User List</button>
+<button class="gold" onclick="logout()">Logout</button>
+<div id="message"></div>
 </div>
 
 <div class="card">
-<div class="icon">🔐</div>
-<h3>Roles & Permissions</h3>
-<p>अलग-अलग Users के अधिकार और भूमिकाएँ नियंत्रित करना।</p>
-<button type="button" onclick="showNotice('roles')">
-Manage Roles
-</button>
+<h2>Create New User</h2>
+<label>Email Address</label>
+<input id="newEmail" type="email" placeholder="User email">
+
+<label>Password (कम से कम 8 अक्षर)</label>
+<input id="newPassword" type="password" placeholder="Password">
+
+<label>User Role</label>
+<select id="newRole">
+<option value="teacher">Teacher</option>
+<option value="accountant">Accountant</option>
+<option value="admission_staff">Admission Staff</option>
+<option value="student">Student</option>
+<option value="parent">Parent</option>
+</select>
+
+<button class="gold" onclick="createUser()">Create User</button>
+<p class="small">सुरक्षा के लिए इस पेज से नया Admin या Principal नहीं बनाया जा सकता।</p>
 </div>
 
 <div class="card">
-<div class="icon">🏫</div>
-<h3>School Management</h3>
-<p>School के विभागों और Management सुविधाओं का नियंत्रण।</p>
-<a class="card-link" href="admin.html">
-Open School Management
-</a>
+<h2>User Management</h2>
+<p class="small">User की जानकारी देखने के लिए Refresh User List दबाएँ।</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Email</th>
+<th>Role</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="userTable">
+<tr><td colspan="4">अभी सूची लोड नहीं हुई है।</td></tr>
+</tbody>
+</table>
 </div>
-
-<div class="card">
-<div class="icon">📋</div>
-<h3>Staff Records</h3>
-<p>Staff और Teacher Records का प्रबंधन।</p>
-<a class="card-link" href="teachers.html">
-Open Teachers
-</a>
-</div>
-
-<div class="card">
-<div class="icon">📊</div>
-<h3>System Reports</h3>
-<p>System और Account Management Reports।</p>
-<button type="button" onclick="showNotice('reports')">
-View Reports
-</button>
-</div>
-
-<div class="card">
-<div class="icon">⚙️</div>
-<h3>Security Settings</h3>
-<p>Login और Access Control की निगरानी।</p>
-<button type="button" onclick="showNotice('security')">
-Security Information
-</button>
-</div>
-
-</div>
-
-<div id="notice" class="notice" role="status">
-<p id="noticeText"></p>
-<button type="button" onclick="closeNotice()">Close</button>
-</div>
-
 </div>
 </main>
 
-<footer>
-SRBS SENIOR SECONDARY SCHOOL<br>
-Mudadiih, Deoria, Uttar Pradesh
-</footer>
-
 <script>
-const SUPABASE_URL =
-"https://obekvpyvhpvypvthabdb.supabase.co";
+const SUPABASE_URL = "https://obekvpyvhpvypvthabdb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
 
-const SUPABASE_KEY =
-"sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+let currentUserId = null;
+let usersCache = [];
 
-async function verifyAdmin(){
+function message(text, isError=false) {
+  const box = document.getElementById("message");
+  box.style.display = "block";
+  box.style.background = isError ? "#fee2e2" : "#dcfce7";
+  box.style.color = isError ? "#991b1b" : "#166534";
+  box.textContent = text;
+}
 
- const status = document.getElementById("status");
+async function checkAdmin() {
+  const {data, error} = await db.auth.getSession();
 
- try{
-
-  const {data,error} = await db.auth.getSession();
-
-  if(error || !data.session){
-   window.location.replace("login.html");
-   return;
+  if (error || !data.session) {
+    location.href = "login.html";
+    return false;
   }
 
-  const user = data.session.user;
+  currentUserId = data.session.user.id;
 
-  const {data:roleData,error:roleError} = await db
-   .from("user_roles")
-   .select("role")
-   .eq("user_id",user.id)
-   .maybeSingle();
+  const {data: roleData, error: roleError} = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", currentUserId)
+    .maybeSingle();
 
-  if(roleError || !roleData || roleData.role !== "admin"){
-
-   status.textContent =
-   "Access denied. Admin account required.";
-
-   await db.auth.signOut();
-
-   setTimeout(()=>{
-    window.location.replace("login.html");
-   },2000);
-
-   return;
+  if (roleError || !roleData || roleData.role !== "admin") {
+    await db.auth.signOut();
+    location.href = "login.html";
+    return false;
   }
 
-  document.getElementById("userEmail").textContent =
-  "Logged in as: " + (user.email || "Admin");
-
-  status.hidden = true;
-  document.getElementById("dashboard").hidden = false;
-
- }catch(error){
-
-  status.textContent =
-  "Connection error. Please refresh and try again.";
-
-  console.error(error);
- }
+  return true;
 }
 
-function showNotice(type){
+async function callFunction(payload) {
+  const {data, error} = await db.functions.invoke(
+    "admin-user-management",
+    {body: payload}
+  );
 
- const messages = {
+  if (error) throw new Error(error.message || "Function request failed");
 
-  users:
-  "User Management का सुरक्षित Backend अभी बनाना बाकी है। इसके बाद Admin नए Accounts बना सकेगा और पुराने Accounts Disable कर सकेगा।",
+  if (data && data.error) throw new Error(data.error);
 
-  roles:
-  "Roles & Permissions के लिए सुरक्षित Server Function और Permission Rules जोड़ने बाकी हैं।",
-
-  reports:
-  "System Reports का Database और Report Module अभी जोड़ना बाकी है।",
-
-  security:
-  "Security Settings में सुरक्षित Server-side Access Controls और Audit Logs जोड़ने बाकी हैं।"
-
- };
-
- document.getElementById("noticeText").textContent =
- messages[type] || "यह सुविधा अभी उपलब्ध नहीं है।";
-
- document.getElementById("notice").style.display = "block";
-
- document.getElementById("notice").scrollIntoView({
-  behavior:"smooth",
-  block:"nearest"
- });
+  return data;
 }
 
-function closeNotice(){
- document.getElementById("notice").style.display = "none";
+async function loadUsers() {
+  try {
+    message("Users की सूची लोड हो रही है...");
+    const data = await callFunction({action:"list_users"});
+
+    usersCache = data.users || [];
+
+    const table = document.getElementById("userTable");
+    table.innerHTML = "";
+
+    if (!usersCache.length) {
+      table.innerHTML = "<tr><td colspan='4'>कोई User नहीं मिला।</td></tr>";
+      message("User list लोड हो गई।");
+      return;
+    }
+
+    usersCache.forEach(user => {
+      const row = document.createElement("tr");
+
+      const emailCell = document.createElement("td");
+      emailCell.textContent = user.email || "Email unavailable";
+
+      const roleCell = document.createElement("td");
+      const roleSelect = document.createElement("select");
+
+      ["admin","principal","teacher","accountant","admission_staff","student","parent"].forEach(role => {
+        const option = document.createElement("option");
+        option.value = role;
+        option.textContent = role;
+        if (role === user.role) option.selected = true;
+        roleSelect.appendChild(option);
+      });
+
+      roleCell.appendChild(roleSelect);
+
+      const statusCell = document.createElement("td");
+      const disabled = user.banned_until &&
+        new Date(user.banned_until).getTime() > Date.now();
+      statusCell.textContent = disabled ? "Disabled" : "Active";
+
+      const actionCell = document.createElement("td");
+
+      const saveButton = document.createElement("button");
+      saveButton.textContent = "Save Role";
+      saveButton.onclick = () => changeRole(user.id, roleSelect.value);
+
+      const toggleButton = document.createElement("button");
+      toggleButton.textContent = disabled ? "Enable" : "Disable";
+      toggleButton.className = disabled ? "gold" : "red";
+      toggleButton.onclick = () => toggleUser(user.id, disabled);
+
+      if (user.id === currentUserId) {
+        saveButton.disabled = true;
+        toggleButton.disabled = true;
+        statusCell.textContent += " (आप)";
+      }
+
+      actionCell.append(saveButton, toggleButton);
+      row.append(emailCell, roleCell, statusCell, actionCell);
+      table.appendChild(row);
+    });
+
+    message("User list सफलतापूर्वक लोड हो गई।");
+  } catch (error) {
+    message("Error: " + error.message, true);
+  }
 }
 
-document.getElementById("logoutBtn")
-.addEventListener("click",async()=>{
+async function createUser() {
+  const email = document.getElementById("newEmail").value.trim();
+  const password = document.getElementById("newPassword").value;
+  const role = document.getElementById("newRole").value;
 
- const button = document.getElementById("logoutBtn");
- button.disabled = true;
- button.textContent = "Logging out...";
+  if (!email || password.length < 8) {
+    message("सही Email और कम से कम 8 अक्षर का Password डालें।", true);
+    return;
+  }
 
- const {error} = await db.auth.signOut();
+  if (!confirm("क्या आप यह नया User बनाना चाहते हैं?")) return;
 
- if(error){
-  alert("Logout failed. Please try again.");
-  button.disabled = false;
-  button.textContent = "Logout";
-  return;
- }
+  try {
+    message("User बनाया जा रहा है...");
+    await callFunction({
+      action:"create_user",
+      email,
+      password,
+      role
+    });
 
- window.location.replace("login.html");
-});
+    document.getElementById("newEmail").value = "";
+    document.getElementById("newPassword").value = "";
+    message("User सफलतापूर्वक बनाया गया।");
+    await loadUsers();
+  } catch (error) {
+    message("Error: " + error.message, true);
+  }
+}
 
-verifyAdmin();
+async function changeRole(userId, role) {
+  if (userId === currentUserId) {
+    message("आप अपना Role स्वयं नहीं बदल सकते।", true);
+    return;
+  }
+
+  if (!confirm("क्या आप इस User का Role बदलना चाहते हैं?")) return;
+
+  try {
+    await callFunction({
+      action:"set_role",
+      user_id:userId,
+      role
+    });
+    message("Role सफलतापूर्वक बदल दिया गया।");
+    await loadUsers();
+  } catch (error) {
+    message("Error: " + error.message, true);
+  }
+}
+
+async function toggleUser(userId, currentlyDisabled) {
+  if (userId === currentUserId) {
+    message("आप अपना Account स्वयं Disable नहीं कर सकते।", true);
+    return;
+  }
+
+  const action = currentlyDisabled ? "enable_user" : "disable_user";
+
+  if (!confirm(currentlyDisabled
+    ? "क्या आप इस User को Enable करना चाहते हैं?"
+    : "क्या आप इस User को Disable करना चाहते हैं?")) return;
+
+  try {
+    await callFunction({action, user_id:userId});
+    message("User का Status अपडेट हो गया।");
+    await loadUsers();
+  } catch (error) {
+    message("Error: " + error.message, true);
+  }
+}
+
+async function logout() {
+  await db.auth.signOut();
+  location.href = "login.html";
+}
+
+(async function start() {
+  const allowed = await checkAdmin();
+  if (allowed) await loadUsers();
+})();
 </script>
-
 </body>
 </html>
