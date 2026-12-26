@@ -5,26 +5,114 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SRBS Admin Control Panel</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f3f5fa;color:#24344b}
-header{background:#102b59;color:white;text-align:center;padding:23px;border-bottom:4px solid #d9ad50}
-header h1{font-size:23px}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#24344b;
+}
+
+header{
+ background:#102b59;
+ color:white;
+ text-align:center;
+ padding:23px 15px;
+ border-bottom:4px solid #d9ad50;
+}
+
+header h1{font-size:23px;margin:5px}
 header p{color:#e9c36e;letter-spacing:2px}
-main{max-width:1100px;margin:auto;padding:20px}
-.welcome,.card{background:white;padding:20px;border-radius:10px;box-shadow:0 3px 12px #0001}
+header h3{margin-bottom:0}
+
+main{
+ max-width:1100px;
+ margin:auto;
+ padding:20px;
+}
+
+.welcome,.card{
+ background:white;
+ padding:20px;
+ border-radius:10px;
+ box-shadow:0 3px 12px #0001;
+}
+
 .welcome{margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{border-bottom:3px solid #d9ad50}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:16px;
+}
+
+.card{
+ border-bottom:3px solid #d9ad50;
+ display:flex;
+ flex-direction:column;
+}
+
 .card h3{color:#102b59}
 .card p{color:#64748b;line-height:1.5}
 .icon{font-size:30px}
-button{background:#102b59;color:white;border:0;padding:12px 18px;border-radius:5px;cursor:pointer}
-#status{text-align:center;padding:35px}
-footer{background:#091c3b;color:white;text-align:center;padding:20px;margin-top:30px}
+
+button,.card-link{
+ background:#102b59;
+ color:white;
+ border:0;
+ padding:12px 18px;
+ border-radius:5px;
+ cursor:pointer;
+ text-decoration:none;
+ display:inline-block;
+ text-align:center;
+ font-size:14px;
+ margin-top:auto;
+}
+
+button:hover,.card-link:hover{
+ background:#1c4785;
+}
+
+#status{
+ text-align:center;
+ padding:35px;
+ font-weight:bold;
+}
+
+.notice{
+ display:none;
+ background:#fff8e7;
+ border-left:4px solid #d9ad50;
+ padding:15px;
+ margin-top:20px;
+ border-radius:6px;
+ line-height:1.6;
+}
+
+footer{
+ background:#091c3b;
+ color:white;
+ text-align:center;
+ padding:20px;
+ margin-top:30px;
+}
+
+[hidden]{display:none!important}
+
+@media(max-width:500px){
+ header h1{font-size:19px}
+ main{padding:12px}
+ .card,.welcome{padding:16px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -34,13 +122,15 @@ footer{background:#091c3b;color:white;text-align:center;padding:20px;margin-top:
 </header>
 
 <main>
+
 <div id="status">Verifying Admin Login...</div>
 
 <div id="dashboard" hidden>
+
 <div class="welcome">
 <h2>Welcome, System Admin</h2>
 <p id="userEmail"></p>
-<button id="logoutBtn">Logout</button>
+<button id="logoutBtn" type="button">Logout</button>
 </div>
 
 <div class="grid">
@@ -49,43 +139,63 @@ footer{background:#091c3b;color:white;text-align:center;padding:20px;margin-top:
 <div class="icon">👥</div>
 <h3>User Management</h3>
 <p>Principal, Staff, Teacher, Student और Parent Accounts का प्रबंधन।</p>
-<p>अगले चरण में सुरक्षित Account Controls जोड़े जाएँगे।</p>
+<button type="button" onclick="showNotice('users')">
+Open User Management
+</button>
 </div>
 
 <div class="card">
 <div class="icon">🔐</div>
 <h3>Roles & Permissions</h3>
 <p>अलग-अलग Users के अधिकार और भूमिकाएँ नियंत्रित करना।</p>
-<p>Role बदलने की सुविधा सुरक्षित Server Function से जुड़ेगी।</p>
+<button type="button" onclick="showNotice('roles')">
+Manage Roles
+</button>
 </div>
 
 <div class="card">
 <div class="icon">🏫</div>
 <h3>School Management</h3>
 <p>School के विभागों और Management सुविधाओं का नियंत्रण।</p>
-<a href="admin.html">Open School Management</a>
+<a class="card-link" href="admin.html">
+Open School Management
+</a>
 </div>
 
 <div class="card">
 <div class="icon">📋</div>
 <h3>Staff Records</h3>
 <p>Staff और Teacher Records का प्रबंधन।</p>
-<a href="teachers.html">Open Teachers</a>
+<a class="card-link" href="teachers.html">
+Open Teachers
+</a>
 </div>
 
 <div class="card">
 <div class="icon">📊</div>
 <h3>System Reports</h3>
 <p>System और Account Management Reports।</p>
+<button type="button" onclick="showNotice('reports')">
+View Reports
+</button>
 </div>
 
 <div class="card">
 <div class="icon">⚙️</div>
 <h3>Security Settings</h3>
 <p>Login और Access Control की निगरानी।</p>
+<button type="button" onclick="showNotice('security')">
+Security Information
+</button>
 </div>
 
 </div>
+
+<div id="notice" class="notice" role="status">
+<p id="noticeText"></p>
+<button type="button" onclick="closeNotice()">Close</button>
+</div>
+
 </div>
 </main>
 
@@ -95,53 +205,121 @@ Mudadiih, Deoria, Uttar Pradesh
 </footer>
 
 <script>
-const SUPABASE_URL = "https://obekvpyvhpvypvthabdb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
+const SUPABASE_URL =
+"https://obekvpyvhpvypvthabdb.supabase.co";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_KEY =
+"sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
 
-async function verifyAdmin() {
-  const status = document.getElementById("status");
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
-  const { data, error } = await db.auth.getSession();
+async function verifyAdmin(){
 
-  if (error || !data.session) {
-    window.location.replace("login.html");
-    return;
+ const status = document.getElementById("status");
+
+ try{
+
+  const {data,error} = await db.auth.getSession();
+
+  if(error || !data.session){
+   window.location.replace("login.html");
+   return;
   }
 
   const user = data.session.user;
 
-  const { data: roleData, error: roleError } = await db
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const {data:roleData,error:roleError} = await db
+   .from("user_roles")
+   .select("role")
+   .eq("user_id",user.id)
+   .maybeSingle();
 
-  if (roleError || !roleData || roleData.role !== "admin") {
-    status.textContent = "Access denied. Admin account required.";
-    await db.auth.signOut();
-    setTimeout(() => {
-      window.location.replace("login.html");
-    }, 2000);
-    return;
+  if(roleError || !roleData || roleData.role !== "admin"){
+
+   status.textContent =
+   "Access denied. Admin account required.";
+
+   await db.auth.signOut();
+
+   setTimeout(()=>{
+    window.location.replace("login.html");
+   },2000);
+
+   return;
   }
 
-  document.getElementById("userEmail").textContent = user.email;
+  document.getElementById("userEmail").textContent =
+  "Logged in as: " + (user.email || "Admin");
+
   status.hidden = true;
   document.getElementById("dashboard").hidden = false;
+
+ }catch(error){
+
+  status.textContent =
+  "Connection error. Please refresh and try again.";
+
+  console.error(error);
+ }
 }
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  const { error } = await db.auth.signOut();
-  if (error) {
-    alert("Logout failed. Please try again.");
-    return;
-  }
-  window.location.replace("login.html");
+function showNotice(type){
+
+ const messages = {
+
+  users:
+  "User Management का सुरक्षित Backend अभी बनाना बाकी है। इसके बाद Admin नए Accounts बना सकेगा और पुराने Accounts Disable कर सकेगा।",
+
+  roles:
+  "Roles & Permissions के लिए सुरक्षित Server Function और Permission Rules जोड़ने बाकी हैं।",
+
+  reports:
+  "System Reports का Database और Report Module अभी जोड़ना बाकी है।",
+
+  security:
+  "Security Settings में सुरक्षित Server-side Access Controls और Audit Logs जोड़ने बाकी हैं।"
+
+ };
+
+ document.getElementById("noticeText").textContent =
+ messages[type] || "यह सुविधा अभी उपलब्ध नहीं है।";
+
+ document.getElementById("notice").style.display = "block";
+
+ document.getElementById("notice").scrollIntoView({
+  behavior:"smooth",
+  block:"nearest"
+ });
+}
+
+function closeNotice(){
+ document.getElementById("notice").style.display = "none";
+}
+
+document.getElementById("logoutBtn")
+.addEventListener("click",async()=>{
+
+ const button = document.getElementById("logoutBtn");
+ button.disabled = true;
+ button.textContent = "Logging out...";
+
+ const {error} = await db.auth.signOut();
+
+ if(error){
+  alert("Logout failed. Please try again.");
+  button.disabled = false;
+  button.textContent = "Logout";
+  return;
+ }
+
+ window.location.replace("login.html");
 });
 
 verifyAdmin();
 </script>
+
 </body>
 </html>
