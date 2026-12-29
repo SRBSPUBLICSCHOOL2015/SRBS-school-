@@ -4,111 +4,287 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b59">
+
 <title>SRBS School ERP Login</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f5fa;font-family:Arial;color:#24344b;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.login{background:white;width:100%;max-width:420px;padding:28px;border-radius:12px;box-shadow:0 4px 20px #0002;border-top:5px solid #d9ad50}
-h2{text-align:center;color:#102b59}
-p{text-align:center;color:#64748b}
-label{display:block;margin-top:18px;font-weight:bold}
-input{width:100%;padding:13px;margin-top:7px;border:1px solid #ccd3df;border-radius:6px;font-size:16px}
-button{width:100%;margin-top:22px;padding:13px;background:#102b59;color:white;border:0;border-radius:6px;font-size:16px;cursor:pointer}
-button:disabled{opacity:.6}
-#message{margin-top:15px;text-align:center;line-height:1.5}
-footer{text-align:center;margin-top:22px;font-size:13px;color:#64748b}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f5fa;
+  font-family: Arial, sans-serif;
+  color: #24344b;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px #0002;
+  border-top: 5px solid #d9ad50;
+}
+
+h2 {
+  text-align: center;
+  color: #102b59;
+}
+
+p {
+  text-align: center;
+  color: #64748b;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #ccd3df;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: 2px solid #d9ad50;
+  border-color: #102b59;
+}
+
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  background: #102b59;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+#message {
+  margin-top: 15px;
+  text-align: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 13px;
+  color: #64748b;
+}
 </style>
 </head>
+
 <body>
+
 <div class="login">
-<h2>SRBS SCHOOL ERP</h2>
-<p>Secure Staff Login</p>
 
-<form id="loginForm">
-<label>Email Address</label>
-<input type="email" id="email" required autocomplete="username">
+  <h2>SRBS SCHOOL ERP</h2>
+  <p>Secure Staff Login</p>
 
-<label>Password</label>
-<input type="password" id="password" required autocomplete="current-password">
+  <form id="loginForm">
 
-<button type="submit" id="loginBtn">Login</button>
-</form>
+    <label for="email">Email Address</label>
+    <input
+      type="email"
+      id="email"
+      required
+      autocomplete="username"
+      placeholder="Enter your email"
+    >
 
-<div id="message"></div>
-<footer>SRBS SENIOR SECONDARY SCHOOL<br>ARISE AND SHINE</footer>
+    <label for="password">Password</label>
+    <input
+      type="password"
+      id="password"
+      required
+      autocomplete="current-password"
+      placeholder="Enter your password"
+    >
+
+    <button type="submit" id="loginBtn">
+      Login
+    </button>
+
+  </form>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <footer>
+    SRBS SENIOR SECONDARY SCHOOL<br>
+    ARISE AND SHINE
+  </footer>
+
 </div>
 
 <script>
-const SUPABASE_URL = "https://obekvpyvhpvypvthabdb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
+"use strict";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+  "https://obekvpyvhpvypvthabdb.supabase.co";
 
-const form = document.getElementById("loginForm");
+const SUPABASE_KEY =
+  "sb_publishable_QvB0_tX5aKtxSRv8ZOP2IQ_aVEtzndG";
+
+const dashboards = {
+  principal: "principal-dashboard.html",
+  admin: "admin-dashboard.html",
+  accountant: "accountant-dashboard.html",
+  teacher: "teacher-dashboard.html",
+  admission_staff: "admission-dashboard.html",
+  student: "student-dashboard.html",
+  parent: "parent-dashboard.html"
+};
+
 const message = document.getElementById("message");
+const form = document.getElementById("loginForm");
 const loginBtn = document.getElementById("loginBtn");
 
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+let loginInProgress = false;
 
+function showMessage(text, color = "#24344b") {
+  message.textContent = text;
+  message.style.color = color;
+}
+
+function setLoading(loading) {
+  loginBtn.disabled = loading;
+  loginBtn.textContent = loading ? "Please wait..." : "Login";
+}
+
+if (!window.supabase) {
+  showMessage(
+    "Login service load nahi ho saki. Internet connection check karein.",
+    "red"
+  );
   loginBtn.disabled = true;
-  message.style.color = "#24344b";
-  message.textContent = "Please wait...";
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+} else {
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    if (loginInProgress) return;
+
+    loginInProgress = true;
+    setLoading(true);
+
+    showMessage("Please wait...");
+
+    const email = document
+      .getElementById("email")
+      .value.trim()
+      .toLowerCase();
+
+    const password = document
+      .getElementById("password")
+      .value;
+
+    try {
+
+      // STEP 1: Authenticate user
+      const { data, error } =
+        await db.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if (error || !data.user) {
+        showMessage(
+          "Login failed. Email ya password check karein.",
+          "red"
+        );
+        return;
+      }
+
+      const user = data.user;
+
+      // STEP 2: Verify user's role
+      const { data: roleData, error: roleError } =
+        await db
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+      if (roleError || !roleData || !roleData.role) {
+
+        await db.auth.signOut();
+
+        showMessage(
+          "Aapka role verify nahi ho saka. School Admin se sampark karein.",
+          "red"
+        );
+
+        return;
+      }
+
+      // STEP 3: Check allowed dashboard
+      const destination = dashboards[roleData.role];
+
+      if (!destination) {
+
+        await db.auth.signOut();
+
+        showMessage(
+          "Is account ka dashboard abhi available nahi hai.",
+          "red"
+        );
+
+        return;
+      }
+
+      // STEP 4: Open role-based dashboard
+      window.location.replace(destination);
+
+    } catch (error) {
+
+      console.error("Login error:", error);
+
+      showMessage(
+        "Network ya server error. Internet check karke dobara try karein.",
+        "red"
+      );
+
+    } finally {
+
+      loginInProgress = false;
+      setLoading(false);
+
+    }
   });
-
-  if (error) {
-    message.style.color = "red";
-    message.textContent = "Login failed. Email or password check karein.";
-    loginBtn.disabled = false;
-    return;
-  }
-
-  const user = data.user;
-
-  const { data: roleData, error: roleError } = await db
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (roleError || !roleData) {
-    await db.auth.signOut();
-    message.style.color = "red";
-    message.textContent = "Aapka role verify nahi ho saka. School Admin se sampark karein.";
-    loginBtn.disabled = false;
-    return;
-  }
-
-  const dashboards = {
-    principal: "principal-dashboard.html",
-    admin: "admin-dashboard.html",
-    accountant: "accountant-dashboard.html",
-    teacher: "teacher-dashboard.html",
-    admission_staff: "admission-dashboard.html",
-    student: "student-dashboard.html",
-    parent: "parent-dashboard.html"
-  };
-
-  const destination = dashboards[roleData.role];
-
-  if (!destination) {
-    await db.auth.signOut();
-    message.style.color = "red";
-    message.textContent = "Is account ka dashboard abhi available nahi hai.";
-    loginBtn.disabled = false;
-    return;
-  }
-
-  window.location.replace(destination);
-});
+}
 </script>
+
 </body>
 </html>
